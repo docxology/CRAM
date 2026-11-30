@@ -1,0 +1,30 @@
+# Documentation index
+
+> Fork documentation. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository. The files listed here as "fork" were added by the fork; the others are the upstream files, unchanged. The paper is arXiv:2611.17309 by Benjamin Hoover, Hugh Blayney and James C. R. Whittington.
+
+| Document | Origin | What it holds |
+| --- | --- | --- |
+| [`../README.md`](../README.md) | upstream, with a fork section appended | Purpose, quickstart, citation, license, fork documentation |
+| [`../REPRODUCING.md`](../REPRODUCING.md) | upstream | Layout, setup, data, trained models, the command behind each table and figure, what was checked |
+| [`../AGENTS.md`](../AGENTS.md) | upstream | Facts a coding agent needs: environment, compute, locations, ground truth, naming rules |
+| [`../checkpoints/README.md`](../checkpoints/README.md) | upstream | The trained models, their tensors, and how to load them |
+| [`../baselines/README.md`](../baselines/README.md) | upstream | Wrappers for the baselines, their locations and variables |
+| [`../CITATION.cff`](../CITATION.cff) | fork | Citation metadata for the paper |
+| [`manuscript/`](manuscript/00-overview.md) | fork | Companion documentation: code map with file:line pointers, reproduction guide, results ledger, references |
+| [`AGENTS.md`](AGENTS.md) | fork | Notes for agents editing this folder |
+
+Folder guides for coding agents (fork): [`cram/`](../cram/AGENTS.md), [`experiments/`](../experiments/AGENTS.md), [`checkpoints/`](../checkpoints/AGENTS.md), [`baselines/`](../baselines/AGENTS.md), [`scripts/`](../scripts/AGENTS.md), [`tests/`](../tests/AGENTS.md), [`results/`](../results/AGENTS.md), [`slurm/`](../slurm/AGENTS.md).
+
+## Companion manuscript
+
+| File | Content |
+| --- | --- |
+| [`manuscript/00-overview.md`](manuscript/00-overview.md) | What CRAM is, in the fork's own words, and how the companion is scoped |
+| [`manuscript/01-code-map.md`](manuscript/01-code-map.md) | Paper concept to code, with file:line pointers |
+| [`manuscript/02-reproduction.md`](manuscript/02-reproduction.md) | How to reproduce and check, and what a non-GPU host can do |
+| [`manuscript/03-results-ledger.md`](manuscript/03-results-ledger.md) | Which repository file holds each reported number |
+| [`manuscript/04-references.md`](manuscript/04-references.md) | The paper, the upstream repository, the data sources named in the repository |
+
+## Source of truth
+
+The numbers in the paper come from files in the repository, listed in "Which file holds which result" in [`REPRODUCING.md`](../REPRODUCING.md). The companion quotes numbers only from named repository files and adds no result of its own.
