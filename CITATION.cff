@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below. This repository is the docxology fork of Prefrontal-AI/CRAM; the code and the paper are the work of the upstream authors."
+type: software
+title: "CRAM: Compact Reasoning Associative Memory"
+abstract: "Code for CRAM, a pairwise energy model whose weights are learned from solved puzzles and whose reasoning is descent on that energy. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository; fork additions are documentation only."
+authors:
+  - family-names: Hoover
+    given-names: Benjamin
+  - family-names: Blayney
+    given-names: Hugh
+  - family-names: Whittington
+    given-names: James C. R.
+license: Apache-2.0
+version: "1.0.0"
+repository-code: "https://github.com/Prefrontal-AI/CRAM"
+url: "https://arxiv.org/abs/2611.17309"
+keywords:
+  - energy-based models
+  - associative memory
+  - constraint reasoning
+  - Sudoku
+preferred-citation:
+  type: article
+  title: "Classical Energies Learn to Reason 1,000x Faster than Looped Models"
+  authors:
+    - family-names: Hoover
+      given-names: Benjamin
+    - family-names: Blayney
+      given-names: Hugh
+    - family-names: Whittington
+      given-names: James C. R.
+  year: 2026
+  journal: "arXiv preprint arXiv:2611.17309"
+  url: "https://arxiv.org/abs/2611.17309"
+  identifiers:
+    - type: other
+      value: "arXiv:2611.17309"
+      description: "arXiv identifier"
+  license: Apache-2.0

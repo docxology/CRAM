@@ -78,6 +78,26 @@ uv run python maze_unique.py train --kernel free --free-init 0 --opt sgd --momen
 }
 ```
 
+## Fork documentation
+
+This repository is the docxology fork of [Prefrontal-AI/CRAM](https://github.com/Prefrontal-AI/CRAM). The method, the code and the paper are the work of the upstream authors, Benjamin Hoover, Hugh Blayney and James C. R. Whittington (Prefrontal). The upstream Apache-2.0 `LICENSE` is unchanged. The fork adds documentation only and touches no code.
+
+| Folder | Holds | Guide |
+| --- | --- | --- |
+| `cram/` | energies, losses, search kernels, data loaders, operation counts | [`cram/AGENTS.md`](cram/AGENTS.md) |
+| `experiments/` | one script per experiment; tracked table records in `runs/table/` | [`experiments/AGENTS.md`](experiments/AGENTS.md) |
+| `checkpoints/` | trained models, loader, evaluator | [`checkpoints/AGENTS.md`](checkpoints/AGENTS.md) |
+| `baselines/` | wrappers around each baseline's code, timed-fit records | [`baselines/AGENTS.md`](baselines/AGENTS.md) |
+| `results/` | exported numbers read by the paper's tables and figures | [`results/AGENTS.md`](results/AGENTS.md) |
+| `scripts/` | data preparation, checkpoint collection | [`scripts/AGENTS.md`](scripts/AGENTS.md) |
+| `slurm/` | job scripts | [`slurm/AGENTS.md`](slurm/AGENTS.md) |
+| `tests/` | pytest tests | [`tests/AGENTS.md`](tests/AGENTS.md) |
+| `docs/` | documentation index and companion manuscript | [`docs/README.md`](docs/README.md) |
+
+- Documentation index: [`docs/README.md`](docs/README.md).
+- Companion documentation (code map with file:line pointers, reproduction guide, results ledger, references): [`docs/manuscript/`](docs/manuscript/00-overview.md).
+- Citation metadata: [`CITATION.cff`](CITATION.cff).
+
 ## License
 
 Apache License 2.0. See `LICENSE`.
