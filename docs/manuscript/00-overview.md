@@ -31,11 +31,11 @@ Maze-Hard adds a hidden layer on the open cells whose fixed point is found by re
 | Maze-Unique parameters | 18 | [@cram-results] |
 | Maze-Unique training time | 132 ms | [@cram-results] |
 
-Details and the per-seed records are in [results ledger](#results-ledger).
+Details and the per-seed records are in [results ledger](https://github.com/docxology/CRAM/blob/main/docs/manuscript/03-results-ledger.md#results-ledger).
 
 ## Reading order
 
-1. The [code map](#code-map-paper-concept-to-file-and-line) connects each concept to its implementation.
-2. The [reproduction guide](#reproduction-guide) explains what the checks cover.
-3. The [results ledger](#results-ledger) records the sources for the reported values.
-4. The [references](#references) link to the paper, the upstream repository, and the data sources.
+1. The [code map](https://github.com/docxology/CRAM/blob/main/docs/manuscript/01-code-map.md#code-map-paper-concept-to-file-and-line) connects each concept to its implementation.
+2. The [reproduction guide](https://github.com/docxology/CRAM/blob/main/docs/manuscript/02-reproduction.md#reproduction-guide) explains what the checks cover.
+3. The [results ledger](https://github.com/docxology/CRAM/blob/main/docs/manuscript/03-results-ledger.md#results-ledger) records the sources for the reported values.
+4. The [references](https://github.com/docxology/CRAM/blob/main/docs/manuscript/04-references.md#references) link to the paper, the upstream repository, and the data sources.
