@@ -36,6 +36,21 @@ From `AGENTS.md`:
 
 A host without an NVIDIA GPU cannot run the search kernels or the Table commands. It can still install the dependencies and list the tests. The fork's documentation pass did this in an isolated environment on a macOS host: `pytest --collect-only` listed 91 tests, the number `REPRODUCING.md` states. Collection does not execute them, so it does not replace level 1.
 
+### What the CPU workflow covers
+
+`.github/workflows/tests.yml` runs on GitHub-hosted runners, which have no GPU. It installs the locked packages from `uv.lock` with the CPU build of torch 2.11.0 in place of the locked CUDA 12.8 build, and runs the tests that execute on a CPU without downloaded data. Run on a macOS CPU host with the workflow's commands, the result was 74 passed, 13 skipped and 4 deselected of 91.
+
+| Group | Tests | In CI |
+| --- | --- | --- |
+| `baselines/flops/test_fullcount.py` | 17 | yes |
+| `tests/` Maze, graph coloring, N-Queens, hand set, training-method SGD and kernel | 57 | yes |
+| `tests/test_cram_sudoku.py`, `tests/test_cram_sudoku_general.py`, skipped without a CUDA device | 13 | skipped by the tests themselves |
+| `test_conflict_couplings_nonnegative` (2 parametrized), imports Triton, which the CPU torch wheel does not install | 2 | deselected |
+| `test_fit_loss_matches_rows` (N-Queens), reads the prepared `nqueens-8` dataset | 1 | deselected |
+| `test_maze_task_builds_the_chosen_kernel`, reads the prepared `maze-30x30-unique-1k` dataset | 1 | deselected |
+
+A green CPU run does not replace level 1: the Sudoku tests and the four deselected tests need a GPU host, with data from `scripts/prepare_data.py`.
+
 ## What was and was not rerun upstream
 
 `REPRODUCING.md` "What was checked from this layout" lists what the authors reran (the tests, `evaluate.py`, fresh Sudoku and Maze-Unique fits, the exporters) and what they did not (the full Sudoku test, tuning and selection stages, the training-method and data-efficiency studies, every baseline fit). The fork did not rerun any of these.
