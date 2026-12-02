@@ -1,6 +1,6 @@
 # docs/
 
-Fork documentation: an index (`README.md`) and a companion (`manuscript/`). Nothing here is executed.
+This folder holds the [documentation index](README.md) and the companion manuscript consumed by Template. Follow the [render guide](rendering.md) to build and validate the PDF and HTML.
 
 - **Key files.** `README.md` (index), `manuscript/00-overview.md` to `manuscript/04-references.md`.
 - **Check.** Every relative link must resolve. Every `file:line` pointer in `manuscript/01-code-map.md` must still land on the named symbol; recheck with `grep -n` after any change to `cram/` or `experiments/`.
