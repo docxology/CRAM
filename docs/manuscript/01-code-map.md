@@ -8,7 +8,7 @@ Companion documentation for the docxology fork. Line numbers are for this fork's
 | --- | --- |
 | Sudoku-Extreme general pairwise energy, equation and parameter count | `experiments/sudoku.py:16-22` (docstring); `board_energy` at `experiments/sudoku.py:115`; `full_S` at `experiments/sudoku.py:94`; `pair_index` at `experiments/sudoku.py:89` |
 | Same-digit pair energy (one scalar per pair; the form of the hand-set Sudoku energy) | `cram/cram_sudoku.py:1-12`, `pair_energy` at `cram/cram_sudoku.py:268` |
-| Maze-Unique energy, 18 parameters | `cram/cram_maze.py:6` (equation), `CRAMMazeFreeEnergy` at `cram/cram_maze.py:117`, offsets at `cram/cram_maze.py:111` |
+| Maze-Unique energy, 18 parameters | `cram/cram_maze.py:6` (equation), `CRAMMazeFreeEnergy` at `cram/cram_maze.py:117`, offsets at `cram/cram_maze.py:111` [@cram-model-index] |
 | Separable maze energy variant | `CRAMMazeEnergy` at `cram/cram_maze.py:50`; `MazeEnergy` at `cram/maze_unique.py:111` |
 | N-Queens: free table per cell pair | `cram/cram_nqueens.py:1-7`, `board_energy` at `cram/cram_nqueens.py:54` |
 | N-Queens: table shared by pairs with the same offset (Table 3 rows) | `OffsetTask` at `experiments/nqueens_offset.py:152`, `pair_tables` at `experiments/nqueens_offset.py:117` |
@@ -71,7 +71,7 @@ Companion documentation for the docxology fork. Line numbers are for this fork's
 
 | Concept | Where |
 | --- | --- |
-| Download and split scripts | `scripts/prepare_data.py` (`sudoku` at line 81, `maze_unique` at 127, `maze_hard` at 134, `multi_solution` at 147) |
+| Download and split scripts | [`sudoku`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L81), [`maze_unique`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L127), [`maze_hard`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L134), [`multi_solution`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L147) |
 | Sudoku loader | `load_puzzles` at `cram/cram_sudoku_search.py:130` |
 | Maze-Unique loader and development split | `load` at `cram/maze_unique.py:87`, `dev_split` at `cram/maze_unique.py:80` |
 | Maze-Hard loader | `load` at `cram/maze_learned.py:36` |
@@ -82,6 +82,6 @@ Companion documentation for the docxology fork. Line numbers are for this fork's
 | Concept | Where |
 | --- | --- |
 | Load weights | `load` at `checkpoints/load.py:36`, `check` at `checkpoints/load.py:45` |
-| Rebuild and score each model | `checkpoints/evaluate.py` (`sudoku` 54, `maze` 89, `nqueens` 102, `graph_coloring` 115, `maze_hard` 130) |
+| Rebuild and score each model | [`sudoku`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L54), [`maze`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L89), [`nqueens`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L102), [`graph_coloring`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L115), [`maze_hard`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L130) |
 | Manifest of hashes and recorded scores | `checkpoints/manifest.json`, written by `scripts/collect_checkpoints.py:92` |
 | Table rows | `write_row` at `cram/table.py:33` |

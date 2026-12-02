@@ -1,0 +1,22 @@
+paper:
+  title: "CRAM Research Companion"
+  subtitle: "Documentation from the docxology fork of Prefrontal-AI/CRAM"
+
+authors:
+  - name: "docxology"
+
+publication:
+  github_repository: "docxology/CRAM"
+  repository_url: "https://github.com/docxology/CRAM"
+
+metadata:
+  language: "en"
+  license: "Apache-2.0"
+
+render:
+  formats:
+    pdf: true
+    html: true
+    slides: false
+    docx: false
+    epub: false
