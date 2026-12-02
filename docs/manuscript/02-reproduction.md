@@ -1,11 +1,11 @@
 # Reproduction guide
 
-Companion documentation for the docxology fork. The authoritative instructions are [`../../REPRODUCING.md`](../../REPRODUCING.md); this page is a short route through it and a statement of what each check shows.
+Companion documentation for the docxology fork. The authoritative instructions are [reproduction instructions](https://github.com/docxology/CRAM/blob/78eed9162b757af910a4312c63fe02a1ec02ac45/REPRODUCING.md); this page is a short route through it and a statement of what each check shows.
 
 ## What you need
 
 - One NVIDIA GPU. The Sudoku search kernels are Triton kernels (`cram/cram_sudoku_general.py:47`, `REPRODUCING.md` "Setup"). The paper's times are from one NVIDIA H200 (`REPRODUCING.md` "Setup").
-- Python 3.12 or later and `torch==2.11.0`, from `pyproject.toml`. On Linux the lock selects the CUDA 12.8 build.
+- Python 3.12 or later and `torch==2.11.0`, from `pyproject.toml`. On Linux the lock selects the CUDA build specified by the authors.
 - [uv](https://docs.astral.sh/uv/), with `uv sync`.
 - On a Slurm cluster, run commands inside jobs (`slurm/gpu.sbatch`, `slurm/cpu.sbatch`), not on a login node (`AGENTS.md` "Compute").
 
@@ -13,8 +13,8 @@ Companion documentation for the docxology fork. The authoritative instructions a
 
 | Level | Command (from the repository root) | What it shows | Cost (from `REPRODUCING.md`) |
 | --- | --- | --- | --- |
-| 1. Unit tests | `uv run pytest` | The energies, searches, losses, adjoint and operation counter agree with brute-force or dense references | 91 tests, about 2 minutes on one GPU |
-| 2. Trained models | `uv run python checkpoints/evaluate.py --seeds 0 1 2` | Each shipped model, searched by the paper's search, scores what its manifest record says. Exit status 0 only if every score equals its record | Maze, N-Queens, graph coloring and Maze-Hard score whole test sets; Sudoku scores the 10,000 development puzzles by default, about 5 minutes per seed |
+| 1. Unit tests | `uv run pytest` | The energies, searches, losses, adjoint and operation counter agree with brute-force or dense references | The authors report 91 passing tests [@cram-author-notes, verification summary] |
+| 2. Trained models | `uv run python checkpoints/evaluate.py --seeds 0 1 2` | Each shipped model, searched by the paper's search, scores what its manifest record says. Exit status 0 only if every score equals its record | The authors checked the full non-Sudoku test sets and 10,000 Sudoku development puzzles [@cram-author-notes, verification summary] |
 | 3. Refit | `python sudoku.py diag`, `python maze_unique.py train ...` from `experiments/` | A fresh fit gives `model.pt` files byte-identical to the checkpoints on an NVIDIA H200 | seconds per model |
 
 The per-table commands are in `REPRODUCING.md` under "Reproducing the results". Run them from `experiments/`.
@@ -34,7 +34,7 @@ From `AGENTS.md`:
 
 ## Checking on a host without a GPU
 
-A host without an NVIDIA GPU cannot run the search kernels or the Table commands. It can still install the dependencies and list the tests. The fork's documentation pass did this in an isolated environment on a macOS host: `pytest --collect-only` listed 91 tests, the number `REPRODUCING.md` states. Collection does not execute them, so it does not replace level 1.
+A host without an NVIDIA GPU cannot run the search kernels or the Table commands. It can still install the dependencies and list the tests. The fork's documentation pass did this in an isolated environment on a macOS host: `pytest --collect-only` listed the tests described in the author verification notes [@cram-author-notes]. Collection does not execute them, so it does not replace level 1.
 
 ## What was and was not rerun upstream
 

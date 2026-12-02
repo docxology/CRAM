@@ -6,22 +6,22 @@ Companion documentation for the docxology fork. This page lists which repository
 
 | Quantity | Value | Source file |
 | --- | --- | --- |
-| Sudoku-Extreme, test puzzles solved | 99.996% | `README.md` (result table) |
-| Sudoku-Extreme, parameters | 263,169 learned; about 7,700 nonzero | `README.md`; `checkpoints/README.md` |
-| Sudoku-Extreme, nonzero costs of the three fits | 7,716, 7,750 and 7,761 | `REPRODUCING.md` (Table 2: Sudoku-Extreme); `checkpoints/README.md` |
-| Sudoku-Extreme, test puzzles solved by the three fits | 412,768, 412,770 and 412,769 of 412,786 | `REPRODUCING.md` (Table 2: Sudoku-Extreme) |
-| Sudoku-Extreme, seed 0 recorded test score | 412,768 solved of 412,786, 18 budget failures, 0 wrong stops | `checkpoints/manifest.json` (`sudoku-extreme`, seed 0, `expected`) |
-| Sudoku-Extreme, search settings | hi 0.40, lo 0.31, theta 0.45 (multiples of the temperature unit) | `REPRODUCING.md`; `experiments/sudoku.py:6` |
-| Sudoku-Extreme, training time | 42 ms | `README.md` |
-| Maze-Unique, test mazes solved | 100% (1,000 of 1,000 for every seed) | `README.md`; `REPRODUCING.md` (Table 2: Maze-Unique) |
-| Maze-Unique, parameters | 18 | `README.md`; `checkpoints/README.md` |
-| Maze-Unique, training time | 132 ms | `README.md` |
-| N-Queens parameters | 113 (8 x 8) and 181 (10 x 10) | `checkpoints/README.md` |
-| Graph-coloring parameters | 7,332 learned, 869 nonzero (8 vertices); 18,660 learned, 475 nonzero (10 vertices) | `checkpoints/README.md` |
-| Maze-Hard parameters | 29 | `checkpoints/README.md` |
-| Maze-Hard, test mazes solved | 999 of 1,000 for every seed | `REPRODUCING.md` (Maze-Hard) |
-| Maze-Hard, reported fit time | 25.6 s (one cold fit of seed 0) | `REPRODUCING.md` (Maze-Hard) |
-| Unit tests | 91 | `REPRODUCING.md` (Setup) |
+| Sudoku-Extreme, test puzzles solved | 99.996% | [@cram-results] |
+| Sudoku-Extreme, parameters | 263,169 learned; about 7,700 nonzero | [@cram-results] |
+| Sudoku-Extreme, nonzero costs of the three fits | 7,716, 7,750 and 7,761 | [@cram-author-notes, Sudoku-Extreme; @cram-model-index] |
+| Sudoku-Extreme, test puzzles solved by the three fits | 412,768, 412,770 and 412,769 of 412,786 | [@cram-author-notes, Sudoku-Extreme] |
+| Sudoku-Extreme, seed 0 recorded test score | 412,768 solved of 412,786, 18 budget failures, 0 wrong stops | [@cram-result-manifest, Sudoku-Extreme] |
+| Sudoku-Extreme, search settings | Reported in the upstream author guide | [@cram-author-notes, Sudoku-Extreme] |
+| Sudoku-Extreme, training time | 42 ms | [@cram-results] |
+| Maze-Unique, test mazes solved | 100% (1,000 of 1,000 for every seed) | [@cram-results; @cram-author-notes, Maze-Unique] |
+| Maze-Unique, parameters | 18 | [@cram-model-index] |
+| Maze-Unique, training time | 132 ms | [@cram-results] |
+| N-Queens parameters | 113 (8 x 8) and 181 (10 x 10) | [@cram-model-index] |
+| Graph-coloring parameters | 7,332 learned, 869 nonzero (8 vertices); 18,660 learned, 475 nonzero (10 vertices) | [@cram-model-index] |
+| Maze-Hard parameters | 29 | [@cram-model-index] |
+| Maze-Hard, test mazes solved | 999 of 1,000 for every seed | [@cram-author-notes, Maze-Hard] |
+| Maze-Hard, reported fit time | 25.6 s (one cold fit of seed 0) | [@cram-author-notes, Maze-Hard] |
+| Unit tests | 91 | [@cram-author-notes, verification summary] |
 
 ## Where each table and figure reads from
 
