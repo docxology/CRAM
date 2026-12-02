@@ -1,0 +1,66 @@
+name: Tests (CPU)
+
+# The full CRAM suite is meant for one NVIDIA GPU, and GitHub-hosted runners have none.
+# This workflow runs the part of the suite that runs on a CPU, offline:
+#   - baselines/flops/test_fullcount.py (operation counter), 17 tests;
+#   - the CPU tests under tests/ (maze, graph coloring, N-Queens, hand set,
+#     training-method kernels and SGD), 57 tests.
+# Not covered here, because they need a GPU, Triton or data that `scripts/prepare_data.py`
+# downloads and git ignores:
+#   - 13 Sudoku tests (tests/test_cram_sudoku.py, tests/test_cram_sudoku_general.py) that
+#     skip themselves without a CUDA device (pytest reports them as skipped);
+#   - 2 Sudoku tests (test_conflict_couplings_nonnegative) that import Triton, which the
+#     CPU torch wheel does not install;
+#   - 2 tests that read prepared datasets (nqueens-8 and maze-30x30-unique-1k).
+# The last 4 are deselected by name below. docs/manuscript/02-reproduction.md lists all 17.
+# A green run here does not replace a run of the whole suite on a GPU host.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu-tests:
+    name: CPU tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # astral-sh/setup-uv@v10.4.0
+
+      # uv.lock pins torch to the CUDA 12.8 build on Linux, which pulls several gigabytes of
+      # NVIDIA libraries. Export every other locked package at its locked version, then
+      # install torch 2.11.0 (the locked version) from the CPU index.
+      - name: Create the environment (locked packages, CPU torch)
+        run: |
+          set -euo pipefail
+          venv="${RUNNER_TEMP}/cram-venv"
+          uv venv --python 3.12 "${venv}"
+          uv export --frozen --no-hashes --no-annotate --no-header --no-emit-project \
+            | grep -Ev '^(torch|triton|cuda-[a-z-]+|nvidia-[a-z0-9-]+)==' \
+            > "${RUNNER_TEMP}/requirements.txt"
+          uv pip install --python "${venv}/bin/python" -r "${RUNNER_TEMP}/requirements.txt"
+          uv pip install --python "${venv}/bin/python" --index-url https://download.pytorch.org/whl/cpu torch==2.11.0
+          uv pip install --python "${venv}/bin/python" --no-deps -e .
+          "${venv}/bin/python" -c "import torch; print(torch.__version__, 'cuda:', torch.cuda.is_available())"
+
+      - name: Run the CPU tests
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/cram-venv/bin/python" -m pytest -q -p no:cacheprovider -rs \
+            --deselect "tests/test_cram_nqueens.py::test_fit_loss_matches_rows" \
+            --deselect "tests/test_cram_sudoku.py::test_conflict_couplings_nonnegative" \
+            --deselect "tests/test_training_methods_maze_kernel.py::test_maze_task_builds_the_chosen_kernel"

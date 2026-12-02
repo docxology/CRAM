@@ -15,6 +15,7 @@
 | [`manuscript/config.yaml`](manuscript/config.yaml) | fork | Template settings for PDF and HTML |
 | [`../LICENSE`](../LICENSE) | upstream | Apache License 2.0 |
 | [`AGENTS.md`](AGENTS.md) | fork | Notes for agents editing this folder |
+| [`../.github/workflows/tests.yml`](../.github/workflows/tests.yml) | fork | CPU-only offline CI; the tests it covers are listed in [`manuscript/02-reproduction.md`](manuscript/02-reproduction.md) |
 
 Folder guides for coding agents (fork): [`cram/`](../cram/AGENTS.md), [`experiments/`](../experiments/AGENTS.md), [`checkpoints/`](../checkpoints/AGENTS.md), [`baselines/`](../baselines/AGENTS.md), [`scripts/`](../scripts/AGENTS.md), [`tests/`](../tests/AGENTS.md), [`results/`](../results/AGENTS.md), [`slurm/`](../slurm/AGENTS.md).
 
