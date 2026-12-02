@@ -1,6 +1,6 @@
 # Documentation index
 
-> Fork documentation. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository. The files listed here as "fork" were added by the fork; the others are the upstream files, unchanged. The paper is arXiv:2611.17309 by Benjamin Hoover, Hugh Blayney and James C. R. Whittington.
+> Fork documentation. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository. The files listed here as "fork" were added by the fork; the others are the upstream files, unchanged. The [paper](https://arxiv.org/abs/2611.17309) is by Benjamin Hoover, Hugh Blayney, and James C. R. Whittington.
 
 | Document | Origin | What it holds |
 | --- | --- | --- |
@@ -10,12 +10,16 @@
 | [`../checkpoints/README.md`](../checkpoints/README.md) | upstream | The trained models, their tensors, and how to load them |
 | [`../baselines/README.md`](../baselines/README.md) | upstream | Wrappers for the baselines, their locations and variables |
 | [`../CITATION.cff`](../CITATION.cff) | fork | Citation metadata for the paper |
-| [`manuscript/`](manuscript/00-overview.md) | fork | Companion documentation: code map with file:line pointers, reproduction guide, results ledger, references |
+| [Companion manuscript](#companion-manuscript) | fork | Section index for the companion documentation |
+| [`manuscript/config.yaml`](manuscript/config.yaml) | fork | Template settings for PDF and HTML |
+| [`../LICENSE`](../LICENSE) | upstream | Apache License 2.0 |
 | [`AGENTS.md`](AGENTS.md) | fork | Notes for agents editing this folder |
 
 Folder guides for coding agents (fork): [`cram/`](../cram/AGENTS.md), [`experiments/`](../experiments/AGENTS.md), [`checkpoints/`](../checkpoints/AGENTS.md), [`baselines/`](../baselines/AGENTS.md), [`scripts/`](../scripts/AGENTS.md), [`tests/`](../tests/AGENTS.md), [`results/`](../results/AGENTS.md), [`slurm/`](../slurm/AGENTS.md).
 
 ## Companion manuscript
+
+Start with the [overview](manuscript/00-overview.md).
 
 | File | Content |
 | --- | --- |
