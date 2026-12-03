@@ -2,7 +2,7 @@
 
 The [companion sources](manuscript/00-overview.md), [configuration](manuscript/config.yaml), and [bibliography](manuscript/references.bib) are tracked under `docs/manuscript/`. The renderer reads those files directly. Rendering the companion does not run experiments or require a GPU. Use the [upstream reproduction guide](../REPRODUCING.md) for the experiments.
 
-Install uv, Python 3.14, Pandoc with a compatible `pandoc-crossref`, and the TeX dependencies from the [pinned Template setup guide](https://github.com/docxology/template/blob/a3b72e74b11c6f6a9ab7e734715bdc92e58ca962/README.md#system-dependencies). Run these commands from the root of a clean, committed checkout named `CRAM`. Use an unused sibling path for the Template checkout and a CRAM checkout with no previous render outputs.
+Install uv, Python 3.14, Pandoc with a compatible `pandoc-crossref`, and the TeX dependencies from the [pinned Template setup guide](https://github.com/docxology/template/blob/a3b72e74b11c6f6a9ab7e734715bdc92e58ca962/docs/guides/startup-and-setup.md#phase-0-prerequisites). Run these commands from the root of a clean, committed checkout named `CRAM`. Use an unused sibling path for the Template checkout and a CRAM checkout with no previous render outputs.
 
 ```sh
 set -eu

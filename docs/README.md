@@ -10,7 +10,7 @@
 | [`../checkpoints/README.md`](../checkpoints/README.md) | upstream | The trained models, their tensors, and how to load them |
 | [`../baselines/README.md`](../baselines/README.md) | upstream | Wrappers for the baselines, their locations and variables |
 | [`../CITATION.cff`](../CITATION.cff) | fork | Citation metadata for the paper |
-| [Companion manuscript](#companion-manuscript) | fork | Section index for the companion documentation |
+| [Companion manuscript](manuscript/README.md) | fork | Section index for the companion documentation |
 | [Render guide](rendering.md) | fork | Pinned Template commands for building and validating the PDF and HTML |
 | [`manuscript/config.yaml`](manuscript/config.yaml) | fork | Template settings for PDF and HTML |
 | [`../LICENSE`](../LICENSE) | upstream | Apache License 2.0 |
