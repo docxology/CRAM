@@ -56,7 +56,9 @@ def check():
 
 if __name__ == '__main__':
     bad = check()
-    print('all files match their SHA-256' if bad == 0 else f'{bad} files differ from the manifest')
+    if bad:
+        raise SystemExit(f'{bad} files differ from the manifest')
+    print('all files match their SHA-256')
     for name, entry in MANIFEST.items():
         print(f'\n{name}  ({entry["table"]}; {len(entry["models"])} fit(s))')
         for seed in range(len(entry['models'])):

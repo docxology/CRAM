@@ -16,7 +16,7 @@ w = load('maze-unique', seed=0)          # dict: tensor name -> numpy array
 w = load('graph-coloring-8')             # a model with one fit takes no seed
 ```
 
-`uv run python checkpoints/load.py` checks every file against its SHA-256 and prints each model's tensors.
+`uv run python checkpoints/load.py` checks every file against its SHA-256. A mismatch exits with a nonzero status before loading any model. When all hashes match, the script prints each model's tensors.
 The loader needs only numpy and torch.
 
 ## Models
