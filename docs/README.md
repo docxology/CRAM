@@ -1,13 +1,13 @@
 # Documentation index
 
-> Fork documentation. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository. The files listed here as "fork" were added by the fork; the others are the upstream files, unchanged. The [paper](https://arxiv.org/abs/2611.17309) is by Benjamin Hoover, Hugh Blayney, and James C. R. Whittington.
+> Fork documentation. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository. The files listed here as "fork" were added by the fork; the table identifies core upstream files and any fork changes relevant to this guide. The [paper](https://arxiv.org/abs/2611.17309) is by Benjamin Hoover, Hugh Blayney, and James C. R. Whittington.
 
 | Document | Origin | What it holds |
 | --- | --- | --- |
 | [`../README.md`](../README.md) | upstream, with a fork section appended | Purpose, quickstart, citation, license, fork documentation |
 | [`../REPRODUCING.md`](../REPRODUCING.md) | upstream | Layout, setup, data, trained models, the command behind each table and figure, what was checked |
 | [`../AGENTS.md`](../AGENTS.md) | upstream | Facts a coding agent needs: environment, compute, locations, ground truth, naming rules |
-| [`../checkpoints/README.md`](../checkpoints/README.md) | upstream | The trained models, their tensors, and how to load them |
+| [`../checkpoints/README.md`](../checkpoints/README.md) | upstream, with fork verifier notes | Trained models, tensor descriptions, and how to verify the checkpoint hashes |
 | [`../baselines/README.md`](../baselines/README.md) | upstream | Wrappers for the baselines, their locations and variables |
 | [`../CITATION.cff`](../CITATION.cff) | fork | Citation metadata for the paper |
 | [Companion manuscript](manuscript/README.md) | fork | Section index for the companion documentation |

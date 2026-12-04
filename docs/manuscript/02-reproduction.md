@@ -1,21 +1,22 @@
 # Reproduction guide
 
-Companion documentation for the docxology fork. The authoritative instructions are [reproduction instructions](https://github.com/docxology/CRAM/blob/78eed9162b757af910a4312c63fe02a1ec02ac45/REPRODUCING.md); this page is a short route through it and a statement of what each check shows.
+Companion documentation for the docxology fork. The detailed commands are in the [upstream reproduction guide](https://github.com/docxology/CRAM/blob/78eed9162b757af910a4312c63fe02a1ec02ac45/REPRODUCING.md); this page is a short route through it and a statement of what each check shows.
 
 ## What you need
 
-- One NVIDIA GPU. The Sudoku search kernels are Triton kernels (`cram/cram_sudoku_general.py:47`, `REPRODUCING.md` "Setup"). The paper's times are from one NVIDIA H200 (`REPRODUCING.md` "Setup").
+- Use an NVIDIA GPU for the full reproduction, including the Triton Sudoku search kernels (`cram/cram_sudoku_general.py:47`). The authors used one NVIDIA H200 and one CPU thread for CPU fit times (`REPRODUCING.md` "Setup").
 - Python 3.12 or later and `torch==2.11.0`, from `pyproject.toml`. On Linux the lock selects the CUDA build specified by the authors.
 - [uv](https://docs.astral.sh/uv/), with `uv sync`.
 - On a Slurm cluster, run commands inside jobs (`slurm/gpu.sbatch`, `slurm/cpu.sbatch`), not on a login node (`AGENTS.md` "Compute").
 
-## Three levels of checking
+## Checks and what they establish
 
-| Level | Command (from the repository root) | What it shows | Cost (from `REPRODUCING.md`) |
+| Check | Command (from the repository root unless noted) | What it shows | Reported scope |
 | --- | --- | --- | --- |
-| 1. Unit tests | `uv run pytest` | The energies, searches, losses, adjoint and operation counter agree with brute-force or dense references | The authors report 91 passing tests [@cram-author-notes, verification summary] |
-| 2. Trained models | `uv run python checkpoints/evaluate.py --seeds 0 1 2` | Each shipped model, searched by the paper's search, scores what its manifest record says. Exit status 0 only if every score equals its record | The authors checked the full non-Sudoku test sets and 10,000 Sudoku development puzzles [@cram-author-notes, verification summary] |
-| 3. Refit | `python sudoku.py diag`, `python maze_unique.py train ...` from `experiments/` | A fresh fit gives `model.pt` files byte-identical to the checkpoints on an NVIDIA H200 | seconds per model |
+| Checkpoint integrity | `uv run python checkpoints/load.py` | Verifies the files against the SHA-256 digests in the manifest. A mismatch exits with a nonzero status before any model is loaded. | File integrity, as described in `checkpoints/README.md` and implemented in `checkpoints/load.py:45-65` |
+| Unit tests | `uv run pytest` | The energies, searches, losses, adjoint and operation counter agree with brute-force or dense references | The authors report 91 passing tests [@cram-author-notes, verification summary] |
+| Trained-model scores | `uv run python checkpoints/evaluate.py --seeds 0 1 2` | Each shipped model, searched by the paper's search, scores what its manifest record says. Exit status 0 only if every score equals its record | The authors checked the full non-Sudoku test sets and 10,000 Sudoku development puzzles [@cram-author-notes, verification summary] |
+| Refit | `python sudoku.py diag`, `python maze_unique.py train ...` from `experiments/` | The authors obtained byte-identical Sudoku-Extreme and Maze-Unique `model.pt` files on an NVIDIA H200. | Reported in `REPRODUCING.md` under “What was checked from this layout” |
 
 The per-table commands are in `REPRODUCING.md` under "Reproducing the results". Run them from `experiments/`.
 
@@ -34,7 +35,16 @@ From `AGENTS.md`:
 
 ## Checking on a host without a GPU
 
-A host without an NVIDIA GPU cannot run the search kernels or the Table commands. It can still install the dependencies and list the tests. The fork's documentation pass did this in an isolated environment on a macOS host: `pytest --collect-only` listed the tests described in the author verification notes [@cram-author-notes]. Collection does not execute them, so it does not replace level 1.
+On a CPU host, use the CPU fit-time commands for [Table 2 Sudoku-Extreme](https://github.com/docxology/CRAM/blob/ed4c1daf13d004016d0d54e07bd8c3f573df55c4/REPRODUCING.md#L145-L155)
+and [Table 2 Maze-Unique](https://github.com/docxology/CRAM/blob/ed4c1daf13d004016d0d54e07bd8c3f573df55c4/REPRODUCING.md#L160-L173).
+The [Table 3 graph-coloring recipe](https://github.com/docxology/CRAM/blob/ed4c1daf13d004016d0d54e07bd8c3f573df55c4/REPRODUCING.md#L204-L209)
+also includes a CPU fit for the model used in the test scores. The GPU fit in
+that recipe supplies the timed result. Run the Sudoku-Extreme `search` and
+`final` commands on a CUDA host.
+
+The fork's macOS documentation pass used `pytest --collect-only` in an isolated
+environment to enumerate the cases described in the author's verification notes
+[@cram-author-notes]. Use `pytest` to execute them.
 
 ### What the CPU workflow covers
 
