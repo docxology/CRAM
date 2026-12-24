@@ -75,6 +75,7 @@ def screen(a: Args):
     """Fit every (updates, lr, lam) of the arguments on the training rows outside the validation graphs and search the
     validation graphs at every (stopping test, temperature, seed). Writes one JSON per fit under
     runs/CRAM-GC/screen/<tag>/ with the fit summary and the score of every search."""
+    record_data(a.n, 'train')
     x, y = G.load_split(a.n, 'train')
     av, _ = G.convert(x, y, a.n)
     train_rows, val_rows = G.validation_graphs(av)
@@ -158,6 +159,7 @@ def fit_stage(a: Args, device):
         with np.load(dest / 'model.npz') as f:
             m = {k: f[k] for k in ('W0', 'D', 'B', 'tpair', 'tvert')}
         return m | json.loads((dest / 'model.json').read_text()), json.loads((dest / 'final.json').read_text())
+    record_data(a.n, 'train')
     x, y = G.load_split(a.n, 'train')  # reading files: before the clock
     context = 0.
     if str(device).startswith('cuda'):
@@ -197,6 +199,7 @@ def test(a: Args):
     if a.temperature != (sel['temperature'],) or a.stop != (sel['stop'],):
         raise RuntimeError('test temperature or stopping test differs from selected.json')
     model, timing = fit_stage(a, 'cpu')
+    record_data(a.n, 'test')
     x, y = G.load_split(a.n, 'test')
     at, yt = G.convert(x, y, a.n)
     A = G.adjacency(at, a.n)
@@ -219,13 +222,19 @@ def test(a: Args):
               flush=True)
 
 
+def record_data(n, *splits):
+    """Record the SHA-256 of the requested graph-coloring files in runs/CRAM-GC/data.json, keeping earlier hashes."""
+    path = ROOT / 'data.json'
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    hashes = {f'graph-coloring-{n}/{s}/all__{k}.npy': G.sha256(G.DATA / f'graph-coloring-{n}' / s / f'all__{k}.npy')
+              for s in splits for k in ('inputs', 'labels')}
+    G.save_json(path, previous | G.SOURCE | hashes)
+
+
 def main():
-    """Record the hashes of the data files (runs/CRAM-GC/data.json), then run the stage. One CPU thread."""
+    """Run the stage. Each stage records the hashes of the data files it reads in runs/CRAM-GC/data.json."""
     a = tyro.cli(Args)
     torch.set_num_threads(1)
-    G.save_json(ROOT / 'data.json', G.SOURCE | {f'graph-coloring-{n}/{s}/all__{k}.npy': G.sha256(
-        G.DATA / f'graph-coloring-{n}' / s / f'all__{k}.npy') for n in (8, 10) for s in ('train', 'test')
-        for k in ('inputs', 'labels')})
     if a.mode == 'screen':
         screen(a)
     elif a.mode == 'summary':

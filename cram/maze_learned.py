@@ -2,9 +2,10 @@
 
 Data source: the Hugging Face dataset `sapientinc/maze-30x30-hard-1k` at revision 549754de (the Maze-Hard set of the
 Hierarchical Reasoning Model, HRM). `scripts/prepare_data.py maze-hard` downloads `train.csv` and `test.csv` to
-`<data>/maze-hard/`, where `<data>` is `data/` in the repository or the folder named by `CRAM_DATA`.
-Each file holds 1,000 mazes of 30 x 30 cells. A row has the columns (source, question, answer, rating); `question` and
-`answer` are strings of 900 characters in row-major order.
+`<data>/maze-hard/`, where `<data>` is `data/` in the repository or the folder named by `CRAM_DATA`. Each file holds
+1,000 mazes of 30 x 30 cells. `SHA256` pins both files; the download and every `load` check the digest before parsing.
+A row has the columns (source, question, answer, rating); `question` and `answer` are strings of 900 characters in
+row-major order.
 
 Token encoding of the input (`question`): '#' -> 0 wall, ' ' -> 1 open, 'S' -> 2 start, 'G' -> 3 goal.
 Label (`answer`): True at the cells of the shortest path from S to G ('o'), and at S and G.
@@ -20,6 +21,7 @@ Dimension names: n mazes of a file, b mazes of a batch, k offsets of a window, h
 """
 
 import csv
+import hashlib
 import os
 from pathlib import Path
 
@@ -27,15 +29,28 @@ import numpy as np
 import torch
 
 DATA = Path(os.environ.get('CRAM_DATA', Path(__file__).resolve().parents[1] / 'data')) / 'maze-hard'  # sapientinc/maze-30x30-hard-1k @ 549754de
+SHA256 = {  # the two files of sapientinc/maze-30x30-hard-1k at revision 549754de
+    'train': '25f9e39b5aee16967da41ba63b2d1d75cf608c2360d8a1419d827f9859dbafa0',
+    'test': '5120d52088fb3f8036e62e90103808a79ba58847d8601f9451f40991b0903a62',
+}
 NTOK = 4  # 0 wall, 1 open, 2 S, 3 G
 CAP = 1e4  # the value of psi = -log(z) / q that stands for z = 0 in maze_h3.H3Energy
 
 
 # --- data -------------------------------------------------------------------------------------------------------------
 
+def verify(split):
+    """Raise SystemExit if the file of `split` differs from its pinned SHA-256."""
+    path = DATA / f'{split}.csv'
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != SHA256[split]:
+        raise SystemExit(f'{path}: SHA-256 {digest} does not match the pinned {SHA256[split]}')
+
+
 def load(split):
     """split: 'train' or 'test'. Returns (tokens (n, 30, 30) int64: 0 wall, 1 open, 2 S, 3 G; path (n, 30, 30) bool:
     the label, S and G included)."""
+    verify(split)
     rows = list(csv.reader(open(DATA / f'{split}.csv')))[1:]
     q = np.array([list(r[1]) for r in rows]).reshape(-1, 30, 30)
     a = np.array([list(r[2]) for r in rows]).reshape(-1, 30, 30)

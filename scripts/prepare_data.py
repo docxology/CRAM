@@ -24,7 +24,8 @@ Every file holds `solutions` (N, 81) digits 1-9, `clue_mask` (N, 81) and `rating
 `clue_mask` is 1 at a given cell and 0 at a blank cell; `ratings` is the dataset's difficulty rating of each puzzle.
 
 Maze-Unique (`locuslab/EqR-data`, folder `maze-30x30-unique-1k`) and Maze-Hard (`sapientinc/maze-30x30-hard-1k`) are
-downloaded unchanged; `cram/maze_unique.py` and `cram/maze_learned.py` read them.
+downloaded unchanged; `cram/maze_unique.py` and `cram/maze_learned.py` read them. The Maze-Hard CSVs are checked
+against the SHA-256 digests pinned in `cram.maze_learned.SHA256`.
 N-Queens and graph coloring are built by GRAM's own dataset builders from a clone of GRAM's repository.
 
 Dimension names: N puzzles of a file, 81 cells of a board in row-major order.
@@ -132,9 +133,12 @@ def maze_unique():
 
 
 def maze_hard():
-    """Download train.csv and test.csv of Maze-Hard to `data/maze-hard/`."""
-    for name in ('train.csv', 'test.csv'):
-        hf_hub_download(MAZE_HARD['repo'], name, repo_type='dataset', revision=MAZE_HARD['revision'], local_dir=DATA / 'maze-hard')
+    """Download train.csv and test.csv of Maze-Hard to `data/maze-hard/` and check them against the pinned hashes."""
+    from cram.maze_learned import SHA256
+    for name in ('train', 'test'):
+        path = Path(hf_hub_download(MAZE_HARD['repo'], f'{name}.csv', repo_type='dataset', revision=MAZE_HARD['revision'], local_dir=DATA / 'maze-hard'))
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest == SHA256[name], f'{path}: SHA-256 {digest} does not match the pinned {SHA256[name]}'
     print(f"Maze-Hard written to {DATA / 'maze-hard'}")
 
 

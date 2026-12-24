@@ -58,6 +58,7 @@ uv run python scripts/prepare_data.py multi-solution --gram-src third_party/gram
 The files go to `data/` (set `CRAM_DATA` for another folder).
 The Sudoku command needs about 32 GB of memory and writes 2 GB.
 `scripts/sudoku_extreme_splits.json` names the official rows of every Sudoku split, and the script checks a hash of each split.
+`cram/maze_learned.py` pins the SHA-256 of `maze-hard/train.csv` and `maze-hard/test.csv`; the Maze-Hard download and every `load` check it.
 The docstring of `scripts/prepare_data.py` describes the splits.
 N-Queens and graph coloring come from GRAM's dataset builders: `baselines/fetch.sh gram` clones `https://github.com/ahn-ml/gram-release` at commit `f2e32b9` into `third_party/gram`.
 
@@ -139,7 +140,7 @@ Each script's docstring states its energy, its training rule, its search and its
 
 Seeds: `--split` or `--seed` takes 0, 1 and 2; the paper reports the mean over the three.
 Every setting was chosen on development data, and the test set is scored once per final run.
-The Sudoku, hand-set and Maze-Hard scripts refuse a test run until its development run or its frozen recipe exists.
+The Sudoku, hand-set, Maze-Unique and Maze-Hard scripts refuse a test run until its development run or its frozen recipe exists.
 Run-folder names such as `CRAM-S`, `CU13`, `NQ/nq11`, `ALT` or `CRAM-HE` are only labels; the tracked records name them, so the commands keep them.
 
 ### Table 2: Sudoku-Extreme
@@ -164,7 +165,8 @@ One 3x3 kernel of free 2x2 cost tables (18 parameters), fitted with 20 SGD updat
 ```sh
 M="--kernel free --free-init 0 --opt sgd --momentum 0.5 --cosine --lr 1 --updates 20 --l1 0"
 python maze_unique.py train $M --split train --seed 0 --out runs/CU13/final/fg-s0 --score
-python maze_unique.py score --run runs/CU13/final/fg-s0 --split test --search gibbs      # 1,000 test mazes
+python maze_unique.py score --run runs/CU13/final/fg-s0 --split dev100 --search gibbs  # opens the test gate (100 dev mazes)
+python maze_unique.py score --run runs/CU13/final/fg-s0 --split test --search gibbs    # 1,000 test mazes, once
 python maze_unique.py time $M --split train --seed 0 --out runs/CU13/final/fg-s0         # update loop on the GPU (gpu.json)
 python maze_unique.py cpu $M --split train --seed 0 --out runs/CU13/final/fg-s0          # the same on one CPU thread (cpu.json)
 python maze_unique_fit_time.py run --row maze-unique__cram-sgd-fg --seed 0 --device cuda # the complete fit: cold, then 7 warm

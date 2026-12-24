@@ -35,7 +35,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT), str(ROOT / 'experiments')]
 
-from checkpoints.load import MANIFEST, path  # noqa: E402
+from checkpoints.load import MANIFEST, path, verify  # noqa: E402
 
 
 @dataclasses.dataclass
@@ -47,6 +47,7 @@ class Args:
 
 
 def entry(name, seed):
+    verify(name, seed)
     models = MANIFEST[name]['models']
     return models[seed if len(models) > 1 else 0]
 
@@ -92,7 +93,7 @@ def maze(seed):
     e = entry('maze-unique', seed)
     cfg = U.Train(**json.loads((ROOT / e['folder'] / 'config.json').read_text()))
     model = U.make_model(cfg)
-    model.load_state_dict(torch.load(path('maze-unique', seed), map_location='cpu'))
+    model.load_state_dict(torch.load(path('maze-unique', seed), map_location='cpu', weights_only=True))
     r = U.score(model, 'test', U.Search(**e['expected']['search']))
     keys = ('n', 'solved', 'wrong_stops', 'budget_failures', 'mean_flop')
     got, want = {k: r[k] for k in keys}, {k: e['expected'][k] for k in keys}
@@ -104,7 +105,7 @@ def nqueens(n, seed):
     import nqueens_free as N
     from cram import cram_nqueens as Q
     e = entry(f'nqueens-{n}', seed)
-    model = torch.load(path(f'nqueens-{n}', seed), weights_only=False)
+    model = torch.load(path(f'nqueens-{n}', seed), weights_only=True)
     inputs, labels, _ = Q.load_split(n, 'test')
     r = N.score(model, inputs, labels, n, chains=20, seed=seed, **e['expected']['search'])
     keys = ('rows', 'acc_n1', 'acc_majority20', 'cov20', 'wrong_stops')
@@ -134,7 +135,7 @@ def maze_hard(seed):
     e = entry('maze-hard', seed)
     rec = json.loads((ROOT / e['folder'] / 'final.json').read_text())
     model = H.build(H.Recipe(**rec['recipe'])).cuda()
-    model.load_state_dict(torch.load(path('maze-hard', seed), map_location='cuda'))
+    model.load_state_dict(torch.load(path('maze-hard', seed), map_location='cuda', weights_only=True))
     for p in model.parameters():
         p.requires_grad_(False)
     tok, y = m3.load('test')

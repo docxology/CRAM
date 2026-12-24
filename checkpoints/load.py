@@ -42,6 +42,15 @@ def load(name, seed=0):
     return {k: (v.numpy() if torch.is_tensor(v) else np.asarray(v)) for k, v in torch.load(p, map_location='cpu', weights_only=True).items()}
 
 
+def verify(name, seed=0):
+    """Raise SystemExit if any file of model `name` seed differs from its recorded SHA-256."""
+    model = MANIFEST[name]['models'][seed if len(MANIFEST[name]['models']) > 1 else 0]
+    bad = [f for f, digest in model['sha256'].items()
+           if hashlib.sha256((ROOT / model['folder'] / f).read_bytes()).hexdigest() != digest]
+    if bad:
+        raise SystemExit(f'{name} seed {seed}: files differ from checkpoints/manifest.json: {", ".join(bad)}')
+
+
 def check():
     """Compare every file with its recorded SHA-256; return the number of files that differ."""
     bad = 0
