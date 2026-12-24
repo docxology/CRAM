@@ -62,6 +62,7 @@ Maze-Hard (`experiments/maze_hard_latent.py`, model class `cram.cram_maze_hard_g
 ## Evaluate
 
 `checkpoints/evaluate.py` scores each model on its test set and compares the score with the recorded one in `manifest.json`.
+Before loading a model it verifies that model's files against `manifest.json` and stops on a digest mismatch.
 It builds each model from its checkpoint as the task's evaluation script does, and calls the same search with the same settings and seeds:
 
 | Model | Built and searched as in | Search | Compared with |

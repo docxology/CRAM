@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the paper below. This repository is the docxology fork of Prefrontal-AI/CRAM; the code and the paper are the work of the upstream authors."
 type: software
 title: "CRAM: Compact Reasoning Associative Memory"
-abstract: "Code for CRAM, a pairwise energy model whose weights are learned from solved puzzles and whose reasoning is descent on that energy. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository; fork additions are documentation only."
+abstract: "Code for CRAM, a pairwise energy model whose weights are learned from solved puzzles and whose reasoning is descent on that energy. This repository is the docxology fork of the upstream Prefrontal-AI/CRAM repository; fork additions are documentation, a checkpoint-verifier fix in checkpoints/load.py, and a CPU-only CI workflow."
 authors:
   - family-names: Hoover
     given-names: Benjamin

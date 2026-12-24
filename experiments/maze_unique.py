@@ -5,7 +5,8 @@ The Table 2 row (record runs/table/maze-unique__cram-sgd-fg.json), for the train
   M="--kernel free --free-init 0 --opt sgd --momentum 0.5 --cosine --lr 1 --updates 20 --l1 0"
   python maze_unique.py train $M --split train900 --seed 0 --out runs/<name>/fg-s0     # development: fit on 900 mazes, score dev100
   python maze_unique.py train $M --split train --seed 0 --out runs/CU13/final/fg-s0 --score   # final fit on all 1,000 training mazes
-  python maze_unique.py score --run runs/CU13/final/fg-s0 --split test --search gibbs  # the 1,000 test mazes, once
+  python maze_unique.py score --run runs/CU13/final/fg-s0 --split dev100 --search gibbs  # development gate for the test
+  python maze_unique.py score --run runs/CU13/final/fg-s0 --split test --search gibbs   # the 1,000 test mazes, once
   python maze_unique.py time $M --split train --seed 0 --out runs/CU13/final/fg-s0     # time of the update loop on the GPU (gpu.json)
   python maze_unique.py cpu $M --split train --seed 0 --out runs/CU13/final/fg-s0      # the same on one CPU thread (cpu.json)
   python maze_unique.py rows --rows cram-sgd-fg                                         # the table record
@@ -281,12 +282,29 @@ def main_train(cfg: Train, searches: tuple[str, ...] = ('gibbs', 'descend')):
     save({'train': {k: v for k, v in info.items() if k != 'loss'}, 'scores': scores}, out / 'final.json')
 
 
-def main_score(run: str, split: str = 'dev100', sc: Search = Search(), tag: str = '', device: str = 'cuda'):
-    """Score one run. A test score is refused if the file exists (the test is scored once per final run)."""
-    path = HERE / run / f"score-{split}-{sc.search}{('-' + tag) if tag else ''}.json"
-    if split == 'test' and path.exists():
-        print(path, 'exists: the test is scored once', flush=True)
+def test_gate(run, sc):
+    """Refuse a test score until the development gate is open: a dev100 score of this run and search that solved at
+    least 99 of 100 mazes with no wrong stop, or an explicit test-approved file in the run folder."""
+    run_dir = HERE / run
+    dev = run_dir / f'score-dev100-{sc.search}.json'
+    if dev.exists():
+        d = json.loads(dev.read_text())
+        assert d['search'] == dataclasses.asdict(sc), f'dev and test search settings differ: {dev}'
+        assert d['n'] == 100 and d['solved'] >= 99 and d['wrong_stops'] == 0, f'dev gate failed: {dev}; do not open test'
         return
+    if not (run_dir / 'test-approved').exists():
+        raise SystemExit(f'test on hold: score dev100 for this run ({dev}) or create {run_dir / "test-approved"} to open it')
+
+
+def main_score(run: str, split: str = 'dev100', sc: Search = Search(), tag: str = '', device: str = 'cuda'):
+    """Score one run. A test score is refused if the file exists (the test is scored once per final run), and until
+    the run's development gate passes (see `test_gate`)."""
+    path = HERE / run / f"score-{split}-{sc.search}{('-' + tag) if tag else ''}.json"
+    if split == 'test':
+        if path.exists():
+            print(path, 'exists: the test is scored once', flush=True)
+            return
+        test_gate(run, sc)
     r = score(load_run(run), split, sc, device)
     save(r, path)
     print(split, sc.search, tag, short(r), flush=True)
