@@ -289,8 +289,10 @@ def test_gate(run, sc):
     dev = run_dir / f'score-dev100-{sc.search}.json'
     if dev.exists():
         d = json.loads(dev.read_text())
-        assert d['search'] == dataclasses.asdict(sc), f'dev and test search settings differ: {dev}'
-        assert d['n'] == 100 and d['solved'] >= 99 and d['wrong_stops'] == 0, f'dev gate failed: {dev}; do not open test'
+        if d['search'] != dataclasses.asdict(sc):
+            raise SystemExit(f'dev and test search settings differ: {dev}')
+        if not (d['n'] == 100 and d['solved'] >= 99 and d['wrong_stops'] == 0):
+            raise SystemExit(f'dev gate failed: {dev}; do not open test')
         return
     if not (run_dir / 'test-approved').exists():
         raise SystemExit(f'test on hold: score dev100 for this run ({dev}) or create {run_dir / "test-approved"} to open it')

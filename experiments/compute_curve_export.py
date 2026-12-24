@@ -53,7 +53,8 @@ def main():
     for path in RECORDS:
         rec = json.loads(path.read_text())
         sig = rec['signature']
-        assert sig['test'] == 'fit', path
+        if sig['test'] != 'fit':
+            raise SystemExit(f'{path}: not a fitted-threshold record')
         pp = rec['per_puzzle']
         solved.append(np.asarray(pp['solved'], bool))
         # the records hold steps x C x fl_move; rebuild each puzzle's count under the operation-count convention
@@ -61,13 +62,16 @@ def main():
         t_end = -(-pp['T_cap'] // sig['check']) * sig['check']  # the search runs whole checks: it ends at the first check >= T_cap
         cap.append(float(opcount.cram0_sudoku([t_end * sig['fl_move'] * sig['C']], sig)[0]))  # the records' move cap
         puzzle.append(np.asarray(pp['puzzle']))
-    assert all(np.array_equal(puzzle[0], x) for x in puzzle)
+    if not all(np.array_equal(puzzle[0], x) for x in puzzle):
+        raise SystemExit('the three test records cover different puzzle rows')
     cap = np.asarray(cap)
-    assert all(f.max() <= c + 1 for f, c in zip(flop, cap))
+    if not all(f.max() <= c + 1 for f, c in zip(flop, cap)):
+        raise SystemExit('a puzzle exceeds its recorded move cap')
     CAPS = np.unique(np.concatenate([GRID[GRID < cap.min()], [cap.max()]]))
     solved, flop, puzzle = np.stack(solved), np.stack(flop), puzzle[0]  # (s, p), (s, p), (p,) full-all rows
     sub = (puzzle >= 10000) & (puzzle < 20000)
-    assert sub.sum() == 10000
+    if sub.sum() != 10000:
+        raise SystemExit(f'expected 10,000 puzzles in full-all rows 10,000-19,999, got {int(sub.sum())}')
     sets = {'unseen-412786': curve(solved, flop, cap, CAPS), 'first10k': curve(solved[:, sub], flop[:, sub], cap, CAPS)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(dict(description=__doc__.strip(), op_counts='FC2: the arithmetic-only operation-count convention of baselines/flops/fullcount.py (cram/opcount.py, results/op-counts.json)',

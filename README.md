@@ -80,7 +80,7 @@ uv run python maze_unique.py train --kernel free --free-init 0 --opt sgd --momen
 
 ## Fork documentation
 
-This repository is the docxology fork of [Prefrontal-AI/CRAM](https://github.com/Prefrontal-AI/CRAM). The method, the code and the paper are the work of the upstream authors, Benjamin Hoover, Hugh Blayney and James C. R. Whittington (Prefrontal). The upstream Apache-2.0 `LICENSE` is unchanged. Fork changes are the documentation under [`docs/`](docs/README.md), the checkpoint-verifier change in [`checkpoints/load.py`](checkpoints/load.py) (a manifest mismatch now exits with a failing status), and the CPU-only CI workflow in [`.github/workflows/tests.yml`](.github/workflows/tests.yml).
+This repository is the docxology fork of [Prefrontal-AI/CRAM](https://github.com/Prefrontal-AI/CRAM). The method, the code and the paper are the work of the upstream authors, Benjamin Hoover, Hugh Blayney and James C. R. Whittington (Prefrontal). The upstream Apache-2.0 `LICENSE` is unchanged. Fork changes are listed in the [fork-change notes](docs/README.md#fork-changes): companion documentation, checkpoint, data and test-gate integrity hardening, safe baseline checkpoint loading, and the CPU-only CI workflow in [`.github/workflows/tests.yml`](.github/workflows/tests.yml).
 
 | Folder | Holds | Guide |
 | --- | --- | --- |

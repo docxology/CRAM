@@ -18,17 +18,42 @@ inputs as the validation set on which settings are chosen. No augmentation is ap
 NumPy only. The rules (rows, columns, diagonals) appear only in this file and only for scoring, never in CRAM's
 fitting or search. Dimension names: r rows of a split, k samples per row, c cells (n * n).
 """
+import hashlib
 import os
 from pathlib import Path
 
 import numpy as np
 
 DATA = Path(os.environ.get('NQ_DATA', Path(os.environ.get('CRAM_DATA', Path(__file__).resolve().parents[1] / 'data')) / 'gram'))
+SHA256 = {  # the GRAM arrays of the two sizes (nqueens-{8,10}/{train,test}/all__{inputs,labels,num_solutions}.npy)
+    'nqueens-8/train/all__inputs.npy': 'b153b850d1e9d586b2f2dc8b044f41401977ce4ffd0a3797dfb9b0829bebad95',
+    'nqueens-8/train/all__labels.npy': '4cf67eeaab75006844948c5f1a6dfc11eab967298002fb9334e7e4d333b34954',
+    'nqueens-8/train/all__num_solutions.npy': '1625d22708fc5b2c187a95e7475f301eb87e6617fe8bba6581a231d06b21d40b',
+    'nqueens-8/test/all__inputs.npy': 'cf63f98b6bd982f8da637618de9f4bdd6944210a2dae539cc1dbcdd36a3ca90a',
+    'nqueens-8/test/all__labels.npy': '3e5498d8625f2bd6ee62244661005b5b4598c88d82157dd1329e9ecadb20792f',
+    'nqueens-8/test/all__num_solutions.npy': 'a2bb1a4468b3894553772c32b0719217d0eb3969534a969b9caf23288088ef36',
+    'nqueens-10/train/all__inputs.npy': 'db4b677c6eb3e1984f91c749616817c0c58842c9642b752faa50473df5951bc8',
+    'nqueens-10/train/all__labels.npy': 'fdf0defeb8f4e0f315e1cf1fd618093a1807fe0b5151a5185294f7d3ff0e91ed',
+    'nqueens-10/train/all__num_solutions.npy': '3b748a5ee999d5d997aa9a982675c322ae7243f595f96d0d0ddefa55e5d67340',
+    'nqueens-10/test/all__inputs.npy': 'b43e0a9b5c21cb06ea260f1df065ab392108fc09f17872980a91ebadf66261ac',
+    'nqueens-10/test/all__labels.npy': '36b4719ae79893efde0bd6abdc9af7924c195d02cd556d0a029a043e0cff275c',
+    'nqueens-10/test/all__num_solutions.npy': '527686a7854f6bf9304ee60447b85a25380032dad42b7d90fe9c21a8c570980a',
+}
+
+
+def verify(rel):
+    """Raise SystemExit if the array file `rel` (a key of SHA256, relative to DATA) differs from its pinned digest."""
+    path = DATA / rel
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != SHA256[rel]:
+        raise SystemExit(f'{path}: SHA-256 {digest} does not match the pinned {SHA256[rel]}')
 
 
 def load_split(n, split):
     """GRAM's rows of `split` ('train' or 'test'): (inputs (r, c) bool given queens, labels (r, c) bool the row's
     solution, num_solutions (r,) as GRAM's builder counted them). An input with s solutions occurs in s rows."""
+    for k in ('inputs', 'labels', 'num_solutions'):
+        verify(f'nqueens-{n}/{split}/all__{k}.npy')
     d = DATA / f'nqueens-{n}' / split
     inputs, labels = np.load(d / 'all__inputs.npy'), np.load(d / 'all__labels.npy')
     if inputs.shape != labels.shape or inputs.shape[1] != n * n or not np.isin(inputs, [1, 2]).all() \
@@ -39,6 +64,8 @@ def load_split(n, split):
 
 def load_tokens(n, split):
     """GRAM's raw token arrays (inputs, labels), (r, c) uint8 with 1 empty and 2 queen, as GRAM reads them."""
+    for k in ('inputs', 'labels'):
+        verify(f'nqueens-{n}/{split}/all__{k}.npy')
     d = DATA / f'nqueens-{n}' / split
     return np.load(d / 'all__inputs.npy'), np.load(d / 'all__labels.npy')
 

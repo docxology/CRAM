@@ -108,8 +108,10 @@ def splits(n: int = 20):
     held = puzzles(DATA / 'frm/dev10k/dev.npz') | puzzles(DATA / 'full-test/full-all.npz') | puzzles(DATA / 'frm/split/test.npz')
     for s in range(n):
         ids = puzzles(SPLIT / f'train-s{s}.npz')
-        assert len(ids) == 1000, f'seed {s}: duplicate puzzles'
-        assert not ids & held, f'seed {s}: shares puzzles with dev10k or the test set'
+        if len(ids) != 1000:
+            raise SystemExit(f'seed {s}: duplicate puzzles')
+        if ids & held:
+            raise SystemExit(f'seed {s}: shares puzzles with dev10k or the test set')
         print(f'train-s{s}.npz', sha256(SPLIT / f'train-s{s}.npz')[:12], flush=True)
 
 
@@ -117,7 +119,8 @@ def recipe(task, method):
     """training_methods.Run fields (dict) of the method's dense-run setting: the first line (seed 0) of
     <root>/plan-dense-<task>-<method>.txt, a `train --flag value ...` command line."""
     line = (A.root(task) / f'plan-dense-{task}-{method}.txt').read_text().splitlines()[0].split()
-    assert line[0] == 'train'
+    if line[0] != 'train':
+        raise SystemExit(f'plan-dense-{task}-{method}.txt does not start with a train command')
     kv = dict(zip(line[1::2], line[2::2]))
     out = {k[2:].replace('-', '_'): v for k, v in kv.items()}
     conv = {'lr': float, 'knob': float, 'l1': float, 'reg': float, 'cap_s': float, 'seed': int, 'probe_per_octave': int, 'probe_every_until': int}
@@ -332,7 +335,8 @@ def export_long(out: str = '../results/alt-training/alt-long.json', later: int =
             seeds[str(s)] = {'start_up_s': start_up, 'ready_s': test['ready_s'], 'curve': [[r['update'], r['fit_s'], 100.0 * r['solved'] / r['n']] for r in fin['curve']],
                              'fit_s': fin['fit_s'], 'updates_done': fin['updates'], 'selected_update': test['selected_update'],
                              'test': {k: test['test'][k] for k in ('n', 'solved', 'wrong_stops', 'budget_failures', 'mean_flop')}}
-            assert (cfg['method'], cfg['seed'], fin['updates']) == (m, s, cfg['updates_resolved']), d
+            if (cfg['method'], cfg['seed'], fin['updates']) != (m, s, cfg['updates_resolved']):
+                raise SystemExit(f'{d}: fit record does not match its plan')
         arms.append({'method': m, 'runs': prefix, 'amendment': amendment, 'updates': cfg['updates_resolved'], 'lr': cfg['lr'],
                      'knob': cfg['knob_resolved'], 'l1': cfg['l1'], 'seeds': seeds})
     obj = {'note': 'The tested long-schedule runs of the Sudoku class D arms (seeds 0-2); '

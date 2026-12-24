@@ -4,7 +4,7 @@ name: Tests (CPU)
 # This workflow runs the part of the suite that runs on a CPU, offline:
 #   - baselines/flops/test_fullcount.py (operation counter), 17 tests;
 #   - the CPU tests under tests/ (maze, graph coloring, N-Queens, hand set,
-#     training-method kernels and SGD), 57 tests.
+#     training-method kernels and SGD), 68 of the 85 collected tests.
 # Not covered here, because they need a GPU, Triton or data that `scripts/prepare_data.py`
 # downloads and git ignores:
 #   - 13 Sudoku tests (tests/test_cram_sudoku.py, tests/test_cram_sudoku_general.py) that
@@ -12,7 +12,7 @@ name: Tests (CPU)
 #   - 2 Sudoku tests (test_conflict_couplings_nonnegative) that import Triton, which the
 #     CPU torch wheel does not install;
 #   - 2 tests that read prepared datasets (nqueens-8 and maze-30x30-unique-1k).
-# The last 4 are deselected by name below. docs/manuscript/02-reproduction.md lists all 17.
+# The last 4 are deselected by name below. docs/manuscript/02-reproduction.md lists the groups.
 # A green run here does not replace a run of the whole suite on a GPU host.
 
 on:

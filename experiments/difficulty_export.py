@@ -65,7 +65,8 @@ def main():
         pp = rec['per_puzzle']
         puzzle = np.asarray(pp['puzzle'])
         pos = np.searchsorted(puzzle, rows) if np.all(np.diff(puzzle) > 0) else None
-        assert pos is not None and np.array_equal(puzzle[pos], rows), 'CRAM puzzle indices are not full-all rows'
+        if pos is None or not np.array_equal(puzzle[pos], rows):
+            raise SystemExit('CRAM puzzle indices are not full-all rows')
         cram.append({'solved': np.asarray(pp['solved'], bool)[pos], 'flop': opcount.cram0_sudoku(np.asarray(pp['flops'], float)[pos], rec['signature'])})
     models['CRAM'] = cram
 
@@ -109,7 +110,8 @@ def main():
         z = np.load(T / f'ebr/sudoku-s{s}/report-fc2.flags.npz')
         models['EBR'].append({'solved': z[EBR_KEY].astype(bool)[official], 'flop': z[f'flop_{EBR_KEY}'].astype(float)[official]})
         sweep = json.loads((T / f'ebr/sudoku-s{s}/report-fc2.json').read_text())['sweep10k'][EBR_KEY]
-        assert models['EBR'][-1]['solved'].sum() == sweep['solved'], 'EBR rows differ from its sweep10k subset'
+        if models['EBR'][-1]['solved'].sum() != sweep['solved']:
+            raise SystemExit('EBR rows differ from its sweep10k subset')
 
     out = {'subset': {'full_all_rows': [LO, LO + N], 'n': N, 'rating_mean': float(rating.mean())},
            'bins': [[BINS[b], BINS[b + 1]] for b in range(len(BINS) - 1)],

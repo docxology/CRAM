@@ -9,7 +9,7 @@ Companion documentation for the docxology fork. Line numbers are for this fork's
 | Sudoku-Extreme general pairwise energy, equation and parameter count | `experiments/sudoku.py:16-22` (docstring); `board_energy` at `experiments/sudoku.py:115`; `full_S` at `experiments/sudoku.py:94`; `pair_index` at `experiments/sudoku.py:89` |
 | Same-digit pair energy (one scalar per pair; the form of the hand-set Sudoku energy) | `cram/cram_sudoku.py:1-12`, `pair_energy` at `cram/cram_sudoku.py:268` |
 | Maze-Unique energy, 18 parameters | `cram/cram_maze.py:6` (equation), `CRAMMazeFreeEnergy` at `cram/cram_maze.py:117`, offsets at `cram/cram_maze.py:111` [@cram-model-index] |
-| Separable maze energy variant | `CRAMMazeEnergy` at `cram/cram_maze.py:50`; `MazeEnergy` at `cram/maze_unique.py:111` |
+| Separable maze energy variant | `CRAMMazeEnergy` at `cram/cram_maze.py:50`; `MazeEnergy` at `cram/maze_unique.py:112` |
 | N-Queens: free table per cell pair | `cram/cram_nqueens.py:1-7`, `board_energy` at `cram/cram_nqueens.py:54` |
 | N-Queens: table shared by pairs with the same offset (Table 3 rows) | `OffsetTask` at `experiments/nqueens_offset.py:152`, `pair_tables` at `experiments/nqueens_offset.py:117` |
 | Graph coloring energy | `energy_t` at `cram/cram_graph_coloring.py:95`, `pair_tensor` at `cram/cram_graph_coloring.py:81` |
@@ -23,7 +23,7 @@ Companion documentation for the docxology fork. Line numbers are for this fork's
 | Fit loop (SGD with momentum, cosine rate, proximal L1) | `train` at `experiments/sudoku.py:121`; `prox_l1` at `cram/cram_sudoku.py:113` |
 | Digit relabeling augmentation | `experiments/sudoku.py:29` (docstring), `augment_digit` at `cram/cram_sudoku.py:68` |
 | Inference-ready model: the temperature unit and the stopping threshold are computed from the fit | `prepare` at `experiments/sudoku.py:265`, `ready` at `experiments/sudoku.py:255` |
-| Maze-Unique loss and fit | `pl_loss` at `cram/maze_unique.py:182`; `train` at `experiments/maze_unique.py:104` |
+| Maze-Unique loss and fit | `pl_loss` at `cram/maze_unique.py:183`; `train` at `experiments/maze_unique.py:105` |
 | N-Queens fit | `fit` at `cram/cram_nqueens.py:67`; offset-shared fit at `experiments/nqueens_offset.py:205` |
 | Graph-coloring fit | `fit` at `cram/cram_graph_coloring.py:122`; `pl_loss` at `cram/cram_graph_coloring.py:103` |
 
@@ -35,7 +35,7 @@ Companion documentation for the docxology fork. Line numbers are for this fork's
 | Learned Sudoku search (focused Gibbs on the general energy) | `GeneralSearch` at `cram/cram_sudoku_general.py:151`, kernel `_moves_general` at `cram/cram_sudoku_general.py:47` |
 | Hand-set Sudoku search (sparse neighbor lists) | `SparseSearch` at `cram/cram_sudoku_sparse.py:128` |
 | Search driver and stopping thresholds | `search` at `experiments/sudoku.py:286`; stop options documented at `experiments/sudoku.py:37-44` |
-| Maze-Unique search (Gibbs, and a damped descent) | `gibbs` at `cram/maze_unique.py:246`; `descend` at `cram/maze_unique.py:198`; `gibbs_from` at `cram/cram_maze.py:166` |
+| Maze-Unique search (Gibbs, and a damped descent) | `gibbs` at `cram/maze_unique.py:247`; `descend` at `cram/maze_unique.py:199`; `gibbs_from` at `cram/cram_maze.py:166` |
 | N-Queens search | `solve` at `cram/cram_nqueens.py:139` |
 | Graph-coloring search and the term test | `solve` at `cram/cram_graph_coloring.py:261`; `term_thresholds` at `cram/cram_graph_coloring.py:174`; `accepts_terms` at `cram/cram_graph_coloring.py:194` |
 
@@ -73,15 +73,15 @@ Companion documentation for the docxology fork. Line numbers are for this fork's
 | --- | --- |
 | Download and split scripts | [`sudoku`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L81), [`maze_unique`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L127), [`maze_hard`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L134), [`multi_solution`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/scripts/prepare_data.py#L147) |
 | Sudoku loader | `load_puzzles` at `cram/cram_sudoku_search.py:130` |
-| Maze-Unique loader and development split | `load` at `cram/maze_unique.py:87`, `dev_split` at `cram/maze_unique.py:80` |
-| Maze-Hard loader | `load` at `cram/maze_learned.py:36` |
-| N-Queens and graph-coloring data | `cram/nqueens_data.py:29`, `cram/graph_coloring_data.py:54` |
+| Maze-Unique loader and development split | `load` at `cram/maze_unique.py:88`, `dev_split` at `cram/maze_unique.py:81` |
+| Maze-Hard loader | `load` at `cram/maze_learned.py:50` |
+| N-Queens and graph-coloring data | `cram/nqueens_data.py:52`, `cram/graph_coloring_data.py:73` |
 
 ## Trained models and evaluation
 
 | Concept | Where |
 | --- | --- |
-| Load weights | `load` at `checkpoints/load.py:36`, `check` at `checkpoints/load.py:45` |
+| Load weights | `load` at `checkpoints/load.py:36`, `check` at `checkpoints/load.py:54` |
 | Rebuild and score each model | [`sudoku`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L54), [`maze`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L89), [`nqueens`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L102), [`graph_coloring`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L115), [`maze_hard`](https://github.com/Prefrontal-AI/CRAM/blob/62bbe830c7d6f87f2ba18f30a28039258b986454/checkpoints/evaluate.py#L130) |
 | Manifest of hashes and recorded scores | `checkpoints/manifest.json`, written by `scripts/collect_checkpoints.py:92` |
 | Table rows | `write_row` at `cram/table.py:33` |

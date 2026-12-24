@@ -39,7 +39,7 @@ Every module starts with a docstring that states its equation, its inputs and th
 
 ```sh
 uv sync                                  # creates .venv/ with torch 2.11 (CUDA 12.8) and installs cram/
-uv run pytest                            # 91 tests, about 2 minutes on one GPU
+uv run pytest                            # 102 tests, about 2 minutes on one GPU
 ```
 
 The Sudoku search kernels are written in Triton and need an NVIDIA GPU.
@@ -59,6 +59,7 @@ The files go to `data/` (set `CRAM_DATA` for another folder).
 The Sudoku command needs about 32 GB of memory and writes 2 GB.
 `scripts/sudoku_extreme_splits.json` names the official rows of every Sudoku split, and the script checks a hash of each split.
 `cram/maze_learned.py` pins the SHA-256 of `maze-hard/train.csv` and `maze-hard/test.csv`; the Maze-Hard download and every `load` check it.
+`cram/maze_unique.py` pins the SHA-256 of its four arrays, and `cram/nqueens_data.py` and `cram/graph_coloring_data.py` pin the twelve N-Queens and eight graph-coloring arrays; every loader and the `multi-solution` builder check them.
 The docstring of `scripts/prepare_data.py` describes the splits.
 N-Queens and graph coloring come from GRAM's dataset builders: `baselines/fetch.sh gram` clones `https://github.com/ahn-ml/gram-release` at commit `f2e32b9` into `third_party/gram`.
 
@@ -306,7 +307,7 @@ A count covers matrix products, elementwise arithmetic and transcendental functi
 The experiments ran in an earlier private layout of this code; the files were then moved, cleaned and documented.
 On one NVIDIA H200, from this layout:
 
-- `pytest`: 91 tests pass.
+- `pytest`: 102 tests pass.
 - `checkpoints/evaluate.py --seeds 0 1 2`: every score equals its record, for all seven models (Sudoku-Extreme on the 10,000 development puzzles).
 - Fresh fits of Sudoku-Extreme (splits 0, 1, 2) and Maze-Unique (seeds 0, 1, 2) give `model.pt` files that are byte-identical to the checkpoints.
 - A fresh Maze-Hard fit agrees with its checkpoint to about 1e-7 relative in every parameter, not bit for bit: the fused Triton kernels of this fit are not bitwise repeatable between runs, also for the original code.

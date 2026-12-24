@@ -76,8 +76,87 @@ def test_maze_unique_test_gate(tmp_path, monkeypatch):
     U.test_gate(run, sc)
     rec['wrong_stops'] = 1
     (tmp_path / run / 'score-dev100-gibbs.json').write_text(json.dumps(rec))
-    with pytest.raises(AssertionError, match='dev gate failed'):
+    with pytest.raises(SystemExit, match='dev gate failed'):
         U.test_gate(run, sc)
+
+
+def test_nqueens_load_rejects_modified_array(tmp_path, monkeypatch):
+    from cram import nqueens_data as N
+    monkeypatch.setattr(N, 'DATA', tmp_path)
+    folder = tmp_path / 'nqueens-8' / 'test'
+    folder.mkdir(parents=True)
+    for name in ('inputs', 'labels', 'num_solutions'):
+        (folder / f'all__{name}.npy').write_bytes(b'not the pinned array')
+    with pytest.raises(SystemExit, match='does not match the pinned'):
+        N.load_split(8, 'test')
+    with pytest.raises(SystemExit, match='does not match the pinned'):
+        N.load_tokens(8, 'test')
+
+
+def test_graph_coloring_load_rejects_modified_array(tmp_path, monkeypatch):
+    from cram import graph_coloring_data as G
+    monkeypatch.setattr(G, 'DATA', tmp_path)
+    folder = tmp_path / 'graph-coloring-8' / 'test'
+    folder.mkdir(parents=True)
+    for name in ('inputs', 'labels'):
+        (folder / f'all__{name}.npy').write_bytes(b'not the pinned array')
+    with pytest.raises(SystemExit, match='does not match the pinned'):
+        G.load_split(8, 'test')
+
+
+def test_python_O_still_enforces_checks(tmp_path):
+    import subprocess
+    probe = tmp_path / 'probe_o.py'
+    probe.write_text(
+        "import dataclasses, pathlib, sys\n"
+        f"sys.path.insert(0, {str(ROOT / 'experiments')!r})\n"
+        f"sys.path.insert(0, {str(ROOT)!r})\n"
+        "from cram import maze_unique as M\n"
+        f"M.EQR = pathlib.Path({str(tmp_path)!r})\n"
+        "(M.EQR / 'train').mkdir(parents=True, exist_ok=True)\n"
+        "(M.EQR / 'train/all__inputs.npy').write_bytes(b'x')\n"
+        "try:\n"
+        "    M._read('train/all__inputs.npy')\n"
+        "except SystemExit:\n"
+        "    print('dataset-rejected')\n"
+        "else:\n"
+        "    raise SystemExit('dataset accepted under -O')\n"
+        "import maze_unique as U\n"
+        "U.HERE = pathlib.Path(" + repr(str(tmp_path)) + ")\n"
+        "run = 'runs/x'\n"
+        "(U.HERE / run).mkdir(parents=True, exist_ok=True)\n"
+        "try:\n"
+        "    U.test_gate(run, U.Search())\n"
+        "except SystemExit:\n"
+        "    print('gate-rejected')\n"
+        "else:\n"
+        "    raise SystemExit('gate accepted under -O')\n"
+    )
+    result = subprocess.run([sys.executable, '-O', str(probe)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert 'dataset-rejected' in result.stdout
+    assert 'gate-rejected' in result.stdout
+
+
+def test_safe_checkpoint_unpickler_rejects_disallowed_global(tmp_path):
+    import os
+    import pickle
+    import torch
+    spec = importlib.util.spec_from_file_location('frm_safe', ROOT / 'baselines' / 'frm' / 'adapters' / 'frm_reproduction.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    good = tmp_path / 'good.pt'
+    torch.save({'model': {'w': torch.ones(2)}, 'step': 7, 'config': {'a': [1, 2]}}, good)
+    assert mod.safe_load(good)['step'] == 7
+
+    class Disallowed:
+        def __reduce__(self):
+            return (os.system, ('true',))
+
+    bad = tmp_path / 'bad.pt'
+    torch.save({'x': Disallowed()}, bad)
+    with pytest.raises(pickle.UnpicklingError, match='refused global'):
+        mod.safe_load(bad)
 
 
 def test_graph_coloring_summary_does_not_read_data(tmp_path, monkeypatch):

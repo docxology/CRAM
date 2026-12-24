@@ -13,8 +13,8 @@ Companion documentation for the docxology fork. The detailed commands are in the
 
 | Check | Command (from the repository root unless noted) | What it shows | Reported scope |
 | --- | --- | --- | --- |
-| Checkpoint integrity | `uv run python checkpoints/load.py` | Verifies the files against the SHA-256 digests in the manifest. A mismatch exits with a nonzero status before any model is loaded. | File integrity, as described in `checkpoints/README.md` and implemented in `checkpoints/load.py:45-65` |
-| Unit tests | `uv run pytest` | The energies, searches, losses, adjoint and operation counter agree with brute-force or dense references | The authors report 91 passing tests [@cram-author-notes, verification summary] |
+| Checkpoint integrity | `uv run python checkpoints/load.py` | Verifies the files against the SHA-256 digests in the manifest. A mismatch exits with a nonzero status before any model is loaded. | File integrity, as described in `checkpoints/README.md` and implemented in `checkpoints/load.py:45-63` |
+| Unit tests | `uv run pytest` | The energies, searches, losses, adjoint and operation counter agree with brute-force or dense references | 102 tests in this fork (the authors report 91) [@cram-author-notes, verification summary] |
 | Trained-model scores | `uv run python checkpoints/evaluate.py --seeds 0 1 2` | Each shipped model, searched by the paper's search, scores what its manifest record says. Exit status 0 only if every score equals its record | The authors checked the full non-Sudoku test sets and 10,000 Sudoku development puzzles [@cram-author-notes, verification summary] |
 | Refit | `python sudoku.py diag`, `python maze_unique.py train ...` from `experiments/` | The authors obtained byte-identical Sudoku-Extreme and Maze-Unique `model.pt` files on an NVIDIA H200. | Reported in `REPRODUCING.md` under “What was checked from this layout” |
 
@@ -22,7 +22,7 @@ The per-table commands are in `REPRODUCING.md` under "Reproducing the results". 
 
 ## Data
 
-`scripts/prepare_data.py` downloads and splits the datasets into `data/` (override with `CRAM_DATA`). The upstream sources and revisions are named in `REPRODUCING.md` "Data" and in the module docstrings (`cram/maze_unique.py:5`, `cram/maze_learned.py:3`, `cram/graph_coloring_data.py:4`). Datasets, run outputs and clones of baseline code are not tracked by git, except `experiments/runs/table/` (`.gitignore`, `AGENTS.md` "Locations").
+`scripts/prepare_data.py` downloads and splits the datasets into `data/` (override with `CRAM_DATA`). The upstream sources and revisions are named in `REPRODUCING.md` "Data" and in the module docstrings (`cram/maze_unique.py:5`, `cram/maze_learned.py:3`, `cram/graph_coloring_data.py:4`). `cram/nqueens_data.py` and `cram/graph_coloring_data.py` pin the SHA-256 of the GRAM-built arrays; every loader and the `multi-solution` builder check them. Datasets, run outputs and clones of baseline code are not tracked by git, except `experiments/runs/table/` (`.gitignore`, `AGENTS.md` "Locations").
 
 ## Rules that keep results valid
 
