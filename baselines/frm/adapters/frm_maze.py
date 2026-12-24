@@ -46,6 +46,43 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+_ALLOWED_MODULES = {'torch._utils', 'torch.storage', 'torch.serialization',
+                    'omegaconf', 'omegaconf.base', 'omegaconf.nodes', 'omegaconf.dictconfig', 'omegaconf.listconfig'}
+_ALLOWED_GLOBALS = {
+    ('collections', 'OrderedDict'), ('collections', 'defaultdict'),
+    ('builtins', 'dict'), ('builtins', 'list'), ('builtins', 'tuple'), ('builtins', 'set'),
+    ('builtins', 'int'), ('builtins', 'float'), ('builtins', 'str'), ('builtins', 'bytes'),
+    ('builtins', 'bool'), ('builtins', 'complex'), ('builtins', 'slice'), ('builtins', 'NoneType'),
+    ('argparse', 'Namespace'), ('types', 'SimpleNamespace'),
+    ('pathlib', 'Path'), ('pathlib', 'PosixPath'), ('pathlib', 'WindowsPath'),
+    ('torch', 'Size'), ('torch', 'device'), ('torch', 'dtype'),
+    ('numpy', 'ndarray'), ('numpy', 'dtype'),
+    ('numpy.core.multiarray', '_reconstruct'), ('numpy.core.multiarray', 'scalar'),
+    ('numpy._core.multiarray', '_reconstruct'), ('numpy._core.multiarray', 'scalar'),
+    ('numpy.dtypes', 'UInt32DType'), ('numpy.dtypes', 'Float64DType'), ('numpy.dtypes', 'DType'),
+}
+_ALLOWED_STORAGE = {'FloatStorage', 'BFloat16Storage', 'HalfStorage', 'LongStorage', 'IntStorage',
+                    'BoolStorage', 'ByteStorage', 'DoubleStorage', 'UntypedStorage'}
+
+
+def safe_load(path, map_location='cpu'):
+    """torch.load with an allowlist unpickler; refuses any pickled global outside the allowlist."""
+    import pickle
+    import types
+    import torch
+    module = types.ModuleType('frm_safe_pickle')
+
+    class Unpickler(pickle.Unpickler):
+        def find_class(self, mod, symbol):
+            if (mod, symbol) in _ALLOWED_GLOBALS or mod in _ALLOWED_MODULES or (mod == 'torch' and symbol in _ALLOWED_STORAGE):
+                return super().find_class(mod, symbol)
+            raise pickle.UnpicklingError(f'refused global {mod}.{symbol}')
+
+    module.Unpickler = Unpickler
+    module.load = lambda f, **kw: Unpickler(f, **kw).load()
+    return torch.load(path, map_location=map_location, weights_only=False, pickle_module=module)
+
+
 def save(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -268,7 +305,7 @@ def write_parent(c, root, plan, lane):
         chosen, checkpoint = None, stage / "final.pt"
         rule = "Pre-declared: final Stage-A EMA weights (no DevSet exists in paper1000)."
     model, _ = load_model(root, checkpoint)
-    source = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    source = safe_load(checkpoint)
     payload = {"step": source["step"], "model": {k: v.detach().cpu() for k, v in model.state_dict().items()}, "config": source["config"], "provenance": source["provenance"]}
     temporary = stage / "parent.pending"
     torch.save(payload, temporary)
@@ -554,7 +591,7 @@ def qualify(root, plan):
     q = root / "qualification"
     for name, directory, steps in [("A-dev900", q / "dev900/s0/stageA", 256), ("A-paper1000", q / "paper1000/s0/stageA", 64)] + \
             [(f"B-{arm}", q / f"dev900/s0/{arm}/stageB", 64) for arm in ARMS] + [("B-det-paper1000", q / "paper1000/s0/det/stageB", 32)]:
-        final = torch.load(directory / "final.pt", map_location="cpu", weights_only=False)
+        final = safe_load(directory / "final.pt")
         assert final["step"] == steps and max(float(s["step"]) for s in final["optimizer"]["state"].values()) == steps
         assert all(torch.isfinite(v).all() for v in final["model"].values() if v.is_floating_point())
         rows = [json.loads(line) for line in (directory / "metrics.jsonl").read_text().splitlines()]
@@ -569,7 +606,7 @@ def qualify(root, plan):
     stageA = q / "dev900/s0/stageA"
     kept = sorted(int(p.stem[5:]) for p in stageA.glob("step_*.pt"))
     assert kept == [64, 128, 192, 256], kept
-    assert torch.load(stageA / "final.pt", map_location="cpu", weights_only=False)["config"]["resume"].endswith("step_00000128.pt")
+    assert safe_load(stageA / "final.pt")["config"]["resume"].endswith("step_00000128.pt")
     assert json.loads((stageA / "parent.json").read_text())["step"] in (128, 256)
     frontier = [json.loads(p.read_text()) for p in (q / "dev900/s0/frontier").glob("*/*/*/result.json")]
     assert frontier and all(r["hidden_target_check"] and r["count"] == 8 for r in frontier)

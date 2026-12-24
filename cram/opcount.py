@@ -38,10 +38,12 @@ def cram0_sudoku(old_flops, signature, with_compare=False):
     key = 'total_with_compare' if with_compare else 'total'
     old = np.asarray(old_flops, float)
     steps = old / (signature['fl_move'] * signature['C'])
-    assert np.allclose(steps, np.round(steps), atol=1e-6), 'record has restarts; this rebuild assumes none'
+    if not np.allclose(steps, np.round(steps), atol=1e-6):
+        raise SystemExit('record has restarts; this rebuild assumes none')
     steps = np.round(steps)
     move = c['move'][str(signature['D'])][key]
-    assert signature['check'] == c['check_moves'] and signature['C'] == c['C']
+    if not (signature['check'] == c['check_moves'] and signature['C'] == c['C']):
+        raise SystemExit(f'record settings do not match the counted kernel: check {signature["check"]}, C {signature["C"]}')
     return steps * signature['C'] * move + c['start'][key] + np.ceil(steps / signature['check']) * c['check'][key]
 
 

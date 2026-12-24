@@ -72,11 +72,13 @@ def load_rows(k, seed):
     x = np.load(d / 'all__inputs.npy')
     y = np.load(d / 'all__labels.npy')
     g = np.load(d / 'all__group_indices.npy')
-    assert len(g) == k + 1 and (np.diff(g) == 1 + NUM_AUG).all() and g[-1] == len(x) == len(y), f'{d}: not k groups of 1,001 rows'
+    if not (len(g) == k + 1 and (np.diff(g) == 1 + NUM_AUG).all() and g[-1] == len(x) == len(y)):
+        raise SystemExit(f'{d}: not k groups of 1,001 rows')
     if VARIANTS < NUM_AUG:
         keep = np.arange(len(x)) % (1 + NUM_AUG) <= VARIANTS  # the original (row 0 of its group) and the first VARIANTS copies
         x, y = x[keep], y[keep]
-        assert len(x) == k * (1 + VARIANTS)
+        if len(x) != k * (1 + VARIANTS):
+            raise SystemExit(f'{d}: expected {k * (1 + VARIANTS)} rows, got {len(x)}')
     return x, y
 
 
@@ -138,7 +140,8 @@ def to_cram(x, y):
     """TRM tokens -> (q, n) int64 digits 0-8 and (q, n) bool free mask (blank input cells)."""
     sol = y.astype(np.int64) - 2
     free = x == 1
-    assert sol.min() >= 0 and sol.max() <= 8 and ((x == 1) | (x.astype(np.int64) == y)).all(), 'unexpected tokens'
+    if not (sol.min() >= 0 and sol.max() <= 8 and ((x == 1) | (x.astype(np.int64) == y)).all()):
+        raise SystemExit('unexpected tokens')
     return sol, free
 
 

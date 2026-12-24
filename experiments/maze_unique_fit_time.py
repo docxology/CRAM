@@ -181,7 +181,8 @@ def cmd_run(a: Run):
     pipe = KINDS[spec['kind']]({**spec, 'row': a.row}, a.seed)
     src = {m.__name__: str(Path(m.__file__).resolve()) for m in pipe.modules}
     for name, path in src.items():  # the timed code must be the code of this repository, not another installed copy
-        assert path.startswith(str(HERE.parent)), (name, path, HERE)
+        if not path.startswith(str(HERE.parent)):
+            raise SystemExit(f'{name} is loaded from {path}, not from this repository ({HERE.parent})')
     t_load = time.perf_counter()
     host = pipe.load(a.device)
     load_s = time.perf_counter() - t_load
@@ -292,7 +293,8 @@ def cmd_summary(a: Summary):
                                   'same_model_check': o['same_model'],
                                   'sources': o['sources'], 'written_utc': time.strftime('%Y-%m-%d %H:%M', time.gmtime())}}
             rec.update(new)
-            assert {k: v for k, v in rec.items() if k not in NEW_FIELDS} == old  # no other field changed
+            if {k: v for k, v in rec.items() if k not in NEW_FIELDS} != old:
+                raise SystemExit(f'{path}: updating the fit time changed another field')
             tmp = path.with_suffix('.json.tmp')
             tmp.write_text(json.dumps(rec, indent=1) + '\n')
             os.replace(tmp, path)

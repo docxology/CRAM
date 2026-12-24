@@ -34,3 +34,13 @@ Start with the [overview](manuscript/00-overview.md).
 ## Source of truth
 
 The numbers in the paper come from files in the repository, listed in "Which file holds which result" in [`REPRODUCING.md`](../REPRODUCING.md). The companion quotes numbers only from named repository files and adds no result of its own.
+
+## Fork changes
+
+Changes relative to upstream Prefrontal-AI/CRAM:
+
+- **Documentation.** `docs/` (this index, the companion manuscript and the render guide), the fork notes in `README.md`, `checkpoints/README.md` and the `AGENTS.md` files.
+- **Checkpoint integrity.** `checkpoints/load.py` (`verify` and `check`; a manifest mismatch exits with a failing status), `checkpoints/evaluate.py` (verify before loading), `baselines/fprm/common.py` (pinned checkpoint and config digests, `weights_only=True`), and allowlist checkpoint loaders for untrusted baseline checkpoints (`baselines/eqr/safe_load.py`, `baselines/gram/score.py`, `baselines/frm/`).
+- **Data integrity.** SHA-256 pins and checks in `cram/maze_learned.py`, `cram/maze_unique.py`, `cram/nqueens_data.py`, `cram/graph_coloring_data.py` and `scripts/prepare_data.py`; explicit `SystemExit` checks replacing `assert` for external state, so the checks still run under `python -O`.
+- **Test gating.** Development gates in `experiments/sudoku.py`, `experiments/maze_unique.py`, `experiments/hand_set.py` and `experiments/maze_hard_latent.py`; graph-coloring summary independence in `experiments/graph_coloring.py`.
+- **CPU-only CI.** `.github/workflows/tests.yml`.

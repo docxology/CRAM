@@ -29,6 +29,7 @@ Usage from another environment (no package import needed):
   spec = importlib.util.spec_from_file_location('gcd', '<repo>/cram/graph_coloring_data.py')
   x, y = gcd.load_split(8, 'test'); m = gcd.check_tokens(x, preds)   # preds (b, n(n+1)/2) or (b, s, n(n+1)/2)
 """
+import hashlib
 import os
 from pathlib import Path
 
@@ -38,6 +39,24 @@ C = 3  # colors
 DATA = Path(os.environ.get('GRAM_GC_DATA', Path(os.environ.get('CRAM_DATA', Path(__file__).resolve().parents[1] / 'data')) / 'gram'))
 SOURCE = dict(repo='CUN-bjy/graph-coloring', revision='08d5f1f8791a532cfb48fac88660e285fc72d857',
               builder='GRAM f2e32b9 dataset/build_graph_coloring_dataset.py (unmodified)', folder=str(DATA))
+SHA256 = {  # the GRAM arrays of the two sizes (graph-coloring-{8,10}/{train,test}/all__{inputs,labels}.npy)
+    'graph-coloring-8/train/all__inputs.npy': '9af28cfceec858990e8bbd47dfa8e56fcd0b3ac9b8e9e8ede138d559b8f28472',
+    'graph-coloring-8/train/all__labels.npy': '35b718f85dc0e22775edab919da2aa321b6bffe71b523e397b7a85a8b58ba974',
+    'graph-coloring-8/test/all__inputs.npy': '797fce2caf200a43230dbc7d45127250288670c81e6dad32b3563df45ff69131',
+    'graph-coloring-8/test/all__labels.npy': '48428eba2e4ed4db4272b89f586ce1f5ecff9168e21d1267b07c78bfc53d04a8',
+    'graph-coloring-10/train/all__inputs.npy': '1eece5060abee7917003179f047c5b779d5830cbe34da715c2e4ec203b3a3b72',
+    'graph-coloring-10/train/all__labels.npy': 'ba86c20da840f15b8cdf6af582036f5e729f37717e840cf7857053c30ef94411',
+    'graph-coloring-10/test/all__inputs.npy': 'd95999bcf68f3bbac6524c825bbc6cbb2960d559288f4281a4572565a1ffecc0',
+    'graph-coloring-10/test/all__labels.npy': 'e9115b015786ff1dd7a8c211ea99dfcbd6396810d3c71f041825cd4228cce182',
+}
+
+
+def verify(rel):
+    """Raise SystemExit if the array file `rel` (a key of SHA256, relative to DATA) differs from its pinned digest."""
+    path = DATA / rel
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != SHA256[rel]:
+        raise SystemExit(f'{path}: SHA-256 {digest} does not match the pinned {SHA256[rel]}')
 
 
 def pairs(n):
@@ -53,6 +72,8 @@ def offdiag_positions(n):
 
 def load_split(n, split):
     """GRAM's encoded arrays (inputs, labels) for graph-coloring-n, split 'train' or 'test'."""
+    for k in ('inputs', 'labels'):
+        verify(f'graph-coloring-{n}/{split}/all__{k}.npy')
     d = DATA / f'graph-coloring-{n}' / split
     x, y = np.load(d / 'all__inputs.npy'), np.load(d / 'all__labels.npy')
     if x.shape[1] != n * (n + 1) // 2:

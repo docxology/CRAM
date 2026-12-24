@@ -64,7 +64,8 @@ def read_csv(path):
     sol, clue, rat, src = [], [], [], []
     with open(path, newline='') as f:
         rows = csv.reader(f)
-        assert next(rows) == ['source', 'question', 'answer', 'rating']
+        if next(rows) != ['source', 'question', 'answer', 'rating']:
+            raise SystemExit(f'{path}: unexpected CSV header')
         for source, question, answer, rating in rows:
             sol.append(np.frombuffer(answer.encode(), np.uint8) - ord('0'))
             clue.append(np.frombuffer(question.encode(), np.uint8) != ord('.'))
@@ -87,19 +88,22 @@ def sudoku():
     for name in ('train', 'test'):
         path = hf_hub_download(index['dataset'], f'{name}.csv', repo_type='dataset', revision=index['revision'], local_dir=DATA / 'sudoku-extreme')
         sol, clue, rat, src = read_csv(path)
-        assert len(sol) == index[f'{name}_csv_rows'] and content_sha256(sol, clue, rat) == index[f'{name}_csv_content_sha256'], f'{name}.csv is not the pinned file'
+        if len(sol) != index[f'{name}_csv_rows'] or content_sha256(sol, clue, rat) != index[f'{name}_csv_content_sha256']:
+            raise SystemExit(f'{name}.csv is not the pinned file')
         official[name] = (sol, clue, rat)
         save(DATA / f'frm/official/{name}.npz', sol, clue, rat, dict(solutions='uint8', clue_mask='uint8', ratings='int32'), sources=src)
         print(f'{name}.csv: {len(sol):,} puzzles', flush=True)
     rows = {}
     for rel, spec in index['files'].items():
         sol, clue, rat = (a[spec['rows']] for a in official[spec['csv']])
-        assert content_sha256(sol, clue, rat) == spec['content_sha256'], rel
+        if content_sha256(sol, clue, rat) != spec['content_sha256']:
+            raise SystemExit(f'{rel}: content SHA-256 does not match the pinned {spec["content_sha256"]}')
         save(DATA / rel, sol, clue, rat, spec['dtypes'])
         rows[rel] = np.array(spec['rows'])
     dev, test = rows['frm/dev10k/dev.npz'], rows['frm/split/test.npz']
     (DATA / 'frm/dev10k/indices.json').write_text(json.dumps([int(i) for i in dev]))
-    assert list(rows['frm/split/dev.npz']) == list(dev[:256]) and not set(dev) & set(test)
+    if list(rows['frm/split/dev.npz']) != list(dev[:256]) or set(dev) & set(test):
+        raise SystemExit('the development and test split indices are not the pinned partition')
 
     # the whole official test split: development puzzles, FRM's test puzzles, then the rest in 16 shards
     sol, clue, rat = official['test']
@@ -112,8 +116,10 @@ def sudoku():
         order[name] = [start, len(idx)]
         start += len(idx)
     every = np.concatenate(list(shards.values()))
-    assert start == len(sol) == len(set(every.tolist()))
-    assert content_sha256(sol[every], clue[every], rat[every]) == index['full_all_content_sha256'], 'full-all.npz differs from the paper\'s test order'
+    if start != len(sol) or len(every) != len(set(every.tolist())):
+        raise SystemExit('the full-test shards are not a partition of the official test split')
+    if content_sha256(sol[every], clue[every], rat[every]) != index['full_all_content_sha256']:
+        raise SystemExit('full-all.npz differs from the paper\'s test order')
     save(DATA / 'full-test/full-all.npz', sol[every], clue[every], rat[every], wide)
     (DATA / 'full-test/index.json').write_text(json.dumps(dict(
         dataset=index['dataset'], revision=index['revision'], n_official=len(sol), full_all_order=order,
@@ -138,7 +144,8 @@ def maze_hard():
     for name in ('train', 'test'):
         path = Path(hf_hub_download(MAZE_HARD['repo'], f'{name}.csv', repo_type='dataset', revision=MAZE_HARD['revision'], local_dir=DATA / 'maze-hard'))
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        assert digest == SHA256[name], f'{path}: SHA-256 {digest} does not match the pinned {SHA256[name]}'
+        if digest != SHA256[name]:
+            raise SystemExit(f'{path}: SHA-256 {digest} does not match the pinned {SHA256[name]}')
     print(f"Maze-Hard written to {DATA / 'maze-hard'}")
 
 
@@ -150,9 +157,13 @@ class MultiSolution:
 
 def multi_solution(a: MultiSolution):
     """Build GRAM's N-Queens (8x8, 10x10) and graph-coloring (8, 10 vertices) sets with GRAM's own builders, run in the
-    clone `a.gram_src` (which must be at GRAM_COMMIT). Writes `data/gram/`; a set whose test labels exist is skipped."""
+    clone `a.gram_src` (which must be at GRAM_COMMIT). Writes `data/gram/`; a set whose test labels exist is skipped.
+    Every array file is checked against the SHA-256 pinned in `cram/nqueens_data.py` and `cram/graph_coloring_data.py`."""
+    from cram.graph_coloring_data import SHA256 as GRAPH_COLORING_SHA256
+    from cram.nqueens_data import SHA256 as NQUEENS_SHA256
     head = subprocess.run(['git', '-C', str(a.gram_src), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
-    assert head == GRAM_COMMIT, f'{a.gram_src} is at {head}, not {GRAM_COMMIT}'
+    if head != GRAM_COMMIT:
+        raise SystemExit(f'{a.gram_src} is at {head}, not {GRAM_COMMIT}')
     out = DATA / 'gram'
     if 'sudoku' in str(out):
         print(f'warning: GRAM chooses its checker from the data path, and {out} contains "sudoku"; set CRAM_DATA to another '
@@ -165,6 +176,11 @@ def multi_solution(a: MultiSolution):
         if not (out / f'graph-coloring-{n}/test/all__labels.npy').exists():
             subprocess.run([a.python, 'build_graph_coloring_dataset.py', '--config-name', f'graph-coloring-{n}', '--output-dir', str(out / f'graph-coloring-{n}')],
                            cwd=a.gram_src / 'dataset', check=True)
+    for rel, expected in (NQUEENS_SHA256 | GRAPH_COLORING_SHA256).items():
+        path = out / rel
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != expected:
+            raise SystemExit(f'{path}: SHA-256 {digest} does not match the pinned {expected}')
     print(f'N-Queens and graph coloring written to {out}')
 
 

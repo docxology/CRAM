@@ -73,7 +73,8 @@ def _read(rel):
     """The array of the data file `rel` (a key of SHA256), after its hash check."""
     path = EQR / rel
     h = hashlib.sha256(path.read_bytes()).hexdigest()
-    assert h == SHA256[rel], f'{path}: sha256 {h} is not the pinned file'
+    if h != SHA256[rel]:
+        raise SystemExit(f'{path}: sha256 {h} is not the pinned file')
     return np.load(path)
 
 

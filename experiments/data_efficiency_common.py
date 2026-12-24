@@ -64,7 +64,8 @@ def search(k: int, seed: int, data: str = 'screen'):
     W, B = sd['W'], sd['B']
     tr = np.load(run_dir(k, seed) / 'train.npz')
     m = CF.prepare(W, B, torch.as_tensor(tr['solutions'].astype(np.int64), device=dev))
-    assert m['tau_train'] == fitrec['tau'] and m['hbar'] == fitrec['hbar'], 'model or training set changed since the fit'
+    if m['tau_train'] != fitrec['tau'] or m['hbar'] != fitrec['hbar']:
+        raise SystemExit('model or training set changed since the fit')
     if data == 'test10k':  # the first 10,000 test puzzles
         sol, free, idx = SS.load_puzzles('full-all', 10000, 10000)
     else:
@@ -82,7 +83,8 @@ def search(k: int, seed: int, data: str = 'screen'):
     resumes = 0
     if ck.exists():
         st = torch.load(ck, map_location='cpu', weights_only=False)
-        assert st['signature'] == signature, 'checkpoint belongs to another search'
+        if st['signature'] != signature:
+            raise SystemExit(f'{ck}: checkpoint belongs to another search')
         ss.load_state_dict(st['state'])
         resumes = st['resumes'] + 1
         print(f'resume at move {ss.t}, {len(ss.act)} active', flush=True)

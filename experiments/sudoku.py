@@ -327,7 +327,8 @@ def search(split, data, lo, n, out, scale='g', hi=None, lo_t=None, theta=None, m
     resumes = 0
     if ck.exists():
         sd = torch.load(ck, map_location='cpu', weights_only=False)
-        assert sd['signature'] == signature, 'checkpoint belongs to another search'
+        if sd['signature'] != signature:
+            raise SystemExit(f'{ck}: checkpoint belongs to another search')
         ss.load_state_dict(sd['state'])
         resumes = sd['resumes'] + 1
         print(f'resume at move {ss.t}, {len(ss.act)} active', flush=True)
@@ -363,15 +364,19 @@ def final(split, scale='g', hi=None, lo_t=None, theta=None, stop='zero'):
     It refuses to start unless (1) the file runs/CRAM-S/full/test-approved exists, which states that the search
     settings are final, and (2) the split's development record used the same settings and solved at least 9,999 of the
     10,000 development puzzles with no wrong stop."""
-    assert (ROOT / 'test-approved').exists(), 'test on hold: create runs/CRAM-S/full/test-approved to open it'
+    if not (ROOT / 'test-approved').exists():
+        raise SystemExit('test on hold: create runs/CRAM-S/full/test-approved to open it')
     tag = tag_of(scale, stop)
     dev = json.loads((ROOT / 'dev' / f'{tag}-s{split}.json').read_text())
     sm = dev['summary']
-    if scale != 'g':
-        assert dev['signature']['rel'] == [hi, lo_t, theta], ('dev and test settings differ', dev['signature']['rel'])
-    assert dev['signature']['test'] == stop, ('dev and test stopping rules differ', dev['signature']['test'])
-    assert dev['signature']['data'] == 'dev10k' and dev['signature']['n'] == 10000
-    assert sm['solved'] >= 9999 and sm['wrong_stops'] == 0, f'dev gate failed: {sm}; do not open test'
+    if scale != 'g' and dev['signature']['rel'] != [hi, lo_t, theta]:
+        raise SystemExit(f'dev and test settings differ: {dev["signature"]["rel"]}')
+    if dev['signature']['test'] != stop:
+        raise SystemExit(f'dev and test stopping rules differ: {dev["signature"]["test"]}')
+    if dev['signature']['data'] != 'dev10k' or dev['signature']['n'] != 10000:
+        raise SystemExit(f'dev record is not dev10k: {dev["signature"]["data"]}, {dev["signature"]["n"]}')
+    if not (sm['solved'] >= 9999 and sm['wrong_stops'] == 0):
+        raise SystemExit(f'dev gate failed: {sm}; do not open test')
     print(f"dev gate passed for split {split}: {sm['solved']}/10000, 0 wrong stops; test starts", flush=True)
     return search(split, 'full-all', 10000, 412786, ROOT / 'test' / f'{tag}-s{split}.json', scale, hi, lo_t, theta, stop=stop)
 
@@ -419,7 +424,8 @@ def timing(split, device, repeats=7, stop='zero'):
         torch.manual_seed(cfg.seed)
         rec_draws = [torch.rand(len(sol_h), V, device=dev).cpu() for _ in range(cfg.updates)]
         if draws_path.exists():
-            assert all(torch.equal(a, b) for a, b in zip(rec_draws, torch.load(draws_path))), 'draws differ from the recorded ones'
+            if not all(torch.equal(a, b) for a, b in zip(rec_draws, torch.load(draws_path))):
+                raise SystemExit(f'{draws_path}: draws differ from the recorded ones')
         draws_path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(rec_draws, draws_path)
     W0, B0 = load_model(split, 'cpu')
@@ -445,13 +451,17 @@ def rows(stop='zero'):
         tag, tt = tag_of('hbar', stop), ('' if stop == 'zero' else f'-{stop}')
         t = json.loads((ROOT / 'test' / f'{tag}-s{split}.json').read_text())
         d = json.loads((ROOT / 'dev' / f'{tag}-s{split}.json').read_text())
-        assert t['signature']['n'] == 412786 and sorted(t['per_puzzle']['puzzle']) == list(range(10000, 422786))
-        assert t['signature']['test'] == d['signature']['test'] == stop
+        if t['signature']['n'] != 412786 or sorted(t['per_puzzle']['puzzle']) != list(range(10000, 422786)):
+            raise SystemExit(f'{split}: test record does not cover full-all rows 10,000 and up')
+        if not (t['signature']['test'] == d['signature']['test'] == stop):
+            raise SystemExit(f'{split}: dev and test stopping rules differ')
         gpu.append(json.loads((ROOT / 'timing' / f'cram0{tt}-s{split}-cuda.json').read_text()))
         cpu.append(json.loads((ROOT / 'timing' / f'cram0{tt}-s{split}-cpu.json').read_text()))
         if stop != 'zero':  # the timed fit computed the threshold the search used
-            assert gpu[-1]['bitwise_equal_to_saved'] and gpu[-1]['tau_train'] == t['signature']['tau'] == d['signature']['tau']
-            assert abs(cpu[-1]['tau_train'] - t['signature']['tau']) <= 1e-5, (cpu[-1]['tau_train'], t['signature']['tau'])
+            if not (gpu[-1]['bitwise_equal_to_saved'] and gpu[-1]['tau_train'] == t['signature']['tau'] == d['signature']['tau']):
+                raise SystemExit(f'{split}: the timed fit does not reproduce the saved model and threshold')
+            if abs(cpu[-1]['tau_train'] - t['signature']['tau']) > 1e-5:
+                raise SystemExit(f'{split}: CPU tau_train {cpu[-1]["tau_train"]} differs from {t["signature"]["tau"]}')
         seeds.append({'split': split, **t['summary'], 'dev': d['summary'], 'g': t['signature']['g'], 'D': t['signature']['D'],
                       'fl_move': t['signature']['fl_move'], 'gpu_seconds': t['per_puzzle']['seconds'],
                       'tau': t['signature'].get('tau', 0.0)})

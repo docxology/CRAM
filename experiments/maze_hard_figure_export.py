@@ -44,7 +44,8 @@ def main(a: Args):
     """Run the inference of the scored model on one test maze again, check it against the record, and write the JSON."""
     rec = json.loads((FIN / f'final-s{a.seed}.json').read_text())
     scores = json.loads((FIN / 'test-scores.json').read_text())
-    assert scores['seeds'][str(a.seed)]['per_maze']['exact'][a.maze], 'choose a maze the scored model solved'
+    if not scores['seeds'][str(a.seed)]['per_maze']['exact'][a.maze]:
+        raise SystemExit('choose a maze the scored model solved')
     model = H.build(H.Recipe(**rec['recipe']))
     model.load_state_dict(torch.load(FIN / f'final-s{a.seed}.pt', map_location='cpu'))
     tok, y = m3.load('test')
@@ -69,8 +70,10 @@ def main(a: Args):
             moved.append(float((torch.sigmoid(new) - torch.sigmoid(v)).abs().max()))
             v = new
             energy_after.append(float(model.energy(T, torch.sigmoid(v), att)[0]))
-        assert torch.equal((v > 0).float(), final), 'the rounded board must not change after the stop'
-    assert bool(done[0]) and torch.equal(final, ref) and torch.equal(final, Y), 'the replayed descent must reproduce the scored solution'
+        if not torch.equal((v > 0).float(), final):
+            raise SystemExit('the rounded board must not change after the stop')
+    if not (bool(done[0]) and torch.equal(final, ref) and torch.equal(final, Y)):
+        raise SystemExit('the replayed descent must reproduce the scored solution')
     logz = (-psi[0]).tolist()
     out = {'maze': a.maze, 'split': 'test', 'seed': a.seed, 'model': str((FIN / f'final-s{a.seed}.pt').relative_to(HERE.parent)),
            'model_sha256': hashlib.sha256((FIN / f'final-s{a.seed}.pt').read_bytes()).hexdigest(),

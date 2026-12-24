@@ -46,6 +46,43 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+_ALLOWED_MODULES = {'torch._utils', 'torch.storage', 'torch.serialization',
+                    'omegaconf', 'omegaconf.base', 'omegaconf.nodes', 'omegaconf.dictconfig', 'omegaconf.listconfig'}
+_ALLOWED_GLOBALS = {
+    ('collections', 'OrderedDict'), ('collections', 'defaultdict'),
+    ('builtins', 'dict'), ('builtins', 'list'), ('builtins', 'tuple'), ('builtins', 'set'),
+    ('builtins', 'int'), ('builtins', 'float'), ('builtins', 'str'), ('builtins', 'bytes'),
+    ('builtins', 'bool'), ('builtins', 'complex'), ('builtins', 'slice'), ('builtins', 'NoneType'),
+    ('argparse', 'Namespace'), ('types', 'SimpleNamespace'),
+    ('pathlib', 'Path'), ('pathlib', 'PosixPath'), ('pathlib', 'WindowsPath'),
+    ('torch', 'Size'), ('torch', 'device'), ('torch', 'dtype'),
+    ('numpy', 'ndarray'), ('numpy', 'dtype'),
+    ('numpy.core.multiarray', '_reconstruct'), ('numpy.core.multiarray', 'scalar'),
+    ('numpy._core.multiarray', '_reconstruct'), ('numpy._core.multiarray', 'scalar'),
+    ('numpy.dtypes', 'UInt32DType'), ('numpy.dtypes', 'Float64DType'), ('numpy.dtypes', 'DType'),
+}
+_ALLOWED_STORAGE = {'FloatStorage', 'BFloat16Storage', 'HalfStorage', 'LongStorage', 'IntStorage',
+                    'BoolStorage', 'ByteStorage', 'DoubleStorage', 'UntypedStorage'}
+
+
+def safe_load(path, map_location='cpu'):
+    """torch.load with an allowlist unpickler; refuses any pickled global outside the allowlist."""
+    import pickle
+    import types
+    import torch
+    module = types.ModuleType('frm_safe_pickle')
+
+    class Unpickler(pickle.Unpickler):
+        def find_class(self, mod, symbol):
+            if (mod, symbol) in _ALLOWED_GLOBALS or mod in _ALLOWED_MODULES or (mod == 'torch' and symbol in _ALLOWED_STORAGE):
+                return super().find_class(mod, symbol)
+            raise pickle.UnpicklingError(f'refused global {mod}.{symbol}')
+
+    module.Unpickler = Unpickler
+    module.load = lambda f, **kw: Unpickler(f, **kw).load()
+    return torch.load(path, map_location=map_location, weights_only=False, pickle_module=module)
+
+
 def save(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -324,7 +361,7 @@ def audit(c, root):
     import torch
     assert c.checkpoint is not None
     model, meta = load_model(root, c.checkpoint)
-    step = torch.load(c.checkpoint, map_location="cpu", weights_only=False)["step"]
+    step = safe_load(c.checkpoint)["step"]
     results = {}
     for split in ("train", "dev"):
         results[split] = evaluate(model, meta["lut_a2g"], root, root / "historical-audit" / split, seed=0, stage="B", step=step, split=split, iterations=4096, check_hidden=False)

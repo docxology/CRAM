@@ -30,6 +30,41 @@ SRC = Path.cwd()
 sys.path.insert(0, str(SRC))
 SEED_BASE = 1_000_000  # sample s of a checkpoint uses seed SEED_BASE + s; disjoint from the training seeds 0-2
 
+_ALLOWED_MODULES = {'torch._utils', 'torch.storage', 'torch.serialization',
+                    'omegaconf', 'omegaconf.base', 'omegaconf.nodes', 'omegaconf.dictconfig', 'omegaconf.listconfig'}
+_ALLOWED_GLOBALS = {
+    ('collections', 'OrderedDict'), ('collections', 'defaultdict'),
+    ('builtins', 'dict'), ('builtins', 'list'), ('builtins', 'tuple'), ('builtins', 'set'),
+    ('builtins', 'int'), ('builtins', 'float'), ('builtins', 'str'), ('builtins', 'bytes'),
+    ('builtins', 'bool'), ('builtins', 'complex'), ('builtins', 'slice'), ('builtins', 'NoneType'),
+    ('argparse', 'Namespace'), ('types', 'SimpleNamespace'),
+    ('pathlib', 'Path'), ('pathlib', 'PosixPath'), ('pathlib', 'WindowsPath'),
+    ('torch', 'Size'), ('torch', 'device'), ('torch', 'dtype'),
+    ('numpy', 'ndarray'), ('numpy', 'dtype'),
+    ('numpy.core.multiarray', '_reconstruct'), ('numpy.core.multiarray', 'scalar'),
+    ('numpy._core.multiarray', '_reconstruct'), ('numpy._core.multiarray', 'scalar'),
+    ('numpy.dtypes', 'UInt32DType'), ('numpy.dtypes', 'Float64DType'), ('numpy.dtypes', 'DType'),
+}
+_ALLOWED_STORAGE = {'FloatStorage', 'BFloat16Storage', 'HalfStorage', 'LongStorage', 'IntStorage',
+                    'BoolStorage', 'ByteStorage', 'DoubleStorage', 'UntypedStorage'}
+
+
+def safe_load(path, map_location='cpu'):
+    """torch.load with an allowlist unpickler; refuses any pickled global outside the allowlist."""
+    import pickle
+    import types
+    module = types.ModuleType('gram_safe_pickle')
+
+    class Unpickler(pickle.Unpickler):
+        def find_class(self, mod, symbol):
+            if (mod, symbol) in _ALLOWED_GLOBALS or mod in _ALLOWED_MODULES or (mod == 'torch' and symbol in _ALLOWED_STORAGE):
+                return super().find_class(mod, symbol)
+            raise pickle.UnpicklingError(f'refused global {mod}.{symbol}')
+
+    module.Unpickler = Unpickler
+    module.load = lambda f, **kw: Unpickler(f, **kw).load()
+    return torch.load(path, map_location=map_location, weights_only=False, pickle_module=module)
+
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -47,7 +82,7 @@ def load(overrides, checkpoint, max_steps):
                                               global_batch_size=cfg.global_batch_size, rank=0, world_size=1)
     os.environ.pop('DISABLE_COMPILE', None)  # compiled, as pretrain.py compiles it
     model, _, _ = pretrain.create_model(cfg, meta, rank=0, world_size=1)
-    ck = torch.load(checkpoint, map_location='cuda', weights_only=False)
+    ck = safe_load(checkpoint, map_location='cuda')
     sd = {k.removeprefix('_orig_mod.'): v for k, v in ck['model'].items()}
     getattr(model, '_orig_mod', model).load_state_dict(sd, assign=True)
     model.eval()

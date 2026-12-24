@@ -91,7 +91,8 @@ def dev_gate(path, n, data):
     """Refuse a test run unless the development record `path` holds n puzzles, at most one unsolved, no wrong stop."""
     d = json.loads(path.read_text())
     sm = d['summary'] if 'summary' in d else d
-    assert sm['n'] == n and sm['solved'] >= n - 1 and sm['wrong_stops'] == 0, f'{data} dev gate failed: {path}; do not open test'
+    if not (sm['n'] == n and sm['solved'] >= n - 1 and sm['wrong_stops'] == 0):
+        raise SystemExit(f'{data} dev gate failed: {path}; do not open test')
 
 
 def main_sudoku(data: Literal['dev', 'test'] = 'dev', seed: int = 0):
@@ -107,7 +108,8 @@ def main_sudoku(data: Literal['dev', 'test'] = 'dev', seed: int = 0):
     if data == 'test':  # the test is opened only after the same seed's development run passes (as sudoku.final)
         dev_gate(sudoku_out('dev', seed), N_DEV, 'sudoku')
         sol, free, idx = SS.load_puzzles('full-all', TEST_LO, N_TEST)
-        assert len(idx) == N_TEST and idx[0] == TEST_LO
+        if len(idx) != N_TEST or idx[0] != TEST_LO:
+            raise SystemExit(f'full-all test rows start at {idx[0]} with {len(idx)} puzzles')
     else:
         sol, free, idx = SS.load_puzzles('dev10k', 0, N_DEV)
     A, B = sudoku_hand()
@@ -127,7 +129,8 @@ def main_sudoku(data: Literal['dev', 'test'] = 'dev', seed: int = 0):
     resumes = 0
     if ck.exists():
         sd = torch.load(ck, map_location='cpu', weights_only=False)
-        assert sd['signature'] == signature, 'checkpoint belongs to another search'
+        if sd['signature'] != signature:
+            raise SystemExit(f'{ck}: checkpoint belongs to another search')
         ss.load_state_dict(sd['state'])
         resumes = sd['resumes'] + 1
         print(f'resume at move {ss.t}, {len(ss.act)} active', flush=True)
@@ -261,7 +264,8 @@ def main_rows(seeds: tuple[int, ...] = (0, 1, 2)):
     tests = [json.loads(sudoku_out('test', s).read_text()) for s in seeds]
     devs = [json.loads(sudoku_out('dev', s).read_text())['summary'] for s in seeds]
     for t in tests:
-        assert t['signature']['n'] == N_TEST and sorted(t['per_puzzle']['puzzle']) == list(range(TEST_LO, TEST_LO + N_TEST))
+        if t['signature']['n'] != N_TEST or sorted(t['per_puzzle']['puzzle']) != list(range(TEST_LO, TEST_LO + N_TEST)):
+            raise SystemExit(f'test record does not cover full-all rows {TEST_LO}..{TEST_LO + N_TEST - 1}')
     sm = [t['summary'] for t in tests]
     fl = np.concatenate([np.asarray(t['per_puzzle']['flops']) for t in tests])
     q = lambda p: float(np.quantile(fl, p))

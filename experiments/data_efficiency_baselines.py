@@ -66,7 +66,8 @@ def main(out: str = ''):
     made its scheduled number of updates and, for EBR, that the report scored the final checkpoint."""
     out = out or ('../results/sudoku-data-eff-baselines-v99.json' if DE2 else '../results/sudoku-data-eff-baselines.json')
     rows10k = sweep_official_rows()
-    assert len(rows10k) == 10000 and len(set(rows10k.tolist())) == 10000
+    if len(rows10k) != 10000 or len(set(rows10k.tolist())) != 10000:
+        raise SystemExit('the official sweep rows are not the 10,000 Sudoku test rows')
     rows, missing = [], []
     for k in KS:
         for s in SEEDS + EBR_EXTRA_SEEDS.get(k, ()):
@@ -75,12 +76,15 @@ def main(out: str = ''):
             elif s in SEEDS:  # TRM: seeds 0-2; EBR_EXTRA_SEEDS are EBR runs only
                 d = trm_dir(k, s)
                 right = np.load(d / 'score.right.npy')
-                assert right.shape == (422786,), right.shape
+                if right.shape != (422786,):
+                    raise SystemExit(f'{d}: score has shape {right.shape}, expected (422786,)')
                 fit = json.loads((d / 'fit.json').read_text())
                 want = TRM_UPDATES.get(k, 65100) if DE2 else 65100
-                assert min(fit['steps'], fit['total_steps']) == want and (d / f'step_{fit["steps"]}').exists(), (d, fit['steps'], fit['total_steps'])  # total_steps is the scheduler's rounded total (65,100-65,105)
+                if not (min(fit['steps'], fit['total_steps']) == want and (d / f'step_{fit["steps"]}').exists()):
+                    raise SystemExit(f'{d}: ran {fit["steps"]}/{fit["total_steps"]} updates, expected {want}')
                 full = json.loads((d / 'score.json').read_text())
-                assert abs(full['exact'] - right.mean()) < 1e-9, d
+                if abs(full['exact'] - right.mean()) >= 1e-9:
+                    raise SystemExit(f'{d}: score.json exact rate differs from score.right.npy')
                 sub = right[rows10k]
                 rows.append(dict(method='TRM', k=k, seed=s, run=str(d), score_right_sha256=sha(d / 'score.right.npy'), steps=fit['steps'], scheduled_steps=fit['total_steps'], updates=min(fit['steps'], fit['total_steps']),
                                  fit_seconds=fit['fit_seconds'], params=fit['params'],
@@ -90,12 +94,14 @@ def main(out: str = ''):
                 missing.append(('EBR', k, s))
                 continue
             fit = json.loads((d / 'fit.json').read_text())
-            assert fit['steps'] == fit['total_steps'] == 60000, (d, fit['steps'])
+            if fit['steps'] != fit['total_steps'] or fit['steps'] != 60000:
+                raise SystemExit(f'{d}: ran {fit["steps"]}/{fit["total_steps"]} updates, expected 60000')
             rep = d / 'score10k.report.json'
             if not rep.exists():
                 subprocess.run([sys.executable, str(ROOT / 'baselines/ebr/de1_report.py'), str(d / 'score10k'), str(ROOT / 'baselines/runs/ebr/flops-full/sudoku.json'), str(rep)], check=True, cwd=ROOT / 'baselines')
             r = json.loads(rep.read_text())
-            assert Path(r['checkpoint']).resolve() == Path(fit['final_checkpoint']).resolve(), (r['checkpoint'], fit['final_checkpoint'])
+            if Path(r['checkpoint']).resolve() != Path(fit['final_checkpoint']).resolve():
+                raise SystemExit(f'{d}: the report scored {r["checkpoint"]}, not the final checkpoint {fit["final_checkpoint"]}')
             rows.append(dict(method='EBR', k=k, seed=s, run=str(d), report=str(rep), report_sha256=sha(rep), steps=fit['steps'],
                              fit_seconds=fit['fit_seconds'], params=fit['params'],
                              test10k={key: {z: r['test10k'][key][z] for z in ('n', 'solved', 'rate', 'mean_flop')} for key in EBR_KEYS}))
@@ -106,9 +112,11 @@ def main(out: str = ''):
                 missing.append(('FRM', k, s))
                 continue
             t = json.loads(f.read_text())
-            assert t['n'] == 10000 and t['rows'] == 'full-all 10000-19999' and not t['smoke'] and t['seed'] == s, f
+            if not (t['n'] == 10000 and t['rows'] == 'full-all 10000-19999' and not t['smoke'] and t['seed'] == s):
+                raise SystemExit(f'{f}: not the 10,000-puzzle test10k record for seed {s}')
             flags = np.load(t['flags'])
-            assert flags.shape == (10000,) and int(flags.sum()) == t['solved'], f
+            if flags.shape != (10000,) or int(flags.sum()) != t['solved']:
+                raise SystemExit(f'{f}: flags {flags.shape} with {int(flags.sum())} solved do not match the record')
             rows.append(dict(method='FRM', k=k, seed=s, run=str(f.parent), record=str(f), record_sha256=sha(f), checkpoint=t['checkpoint'], step=t['step'],
                              test10k=dict(n=t['n'], solved=t['solved'], rate=t['rate'], flops_per_puzzle=t['flops_per_puzzle'])))
     path = (HERE / out).resolve()

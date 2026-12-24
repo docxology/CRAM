@@ -487,8 +487,10 @@ def score(a: Score):
     for seed in a.seeds:
         rec = json.loads((fin / f'final-s{seed}.json').read_text())
         h = sha256(fin / f'final-s{seed}.pt')
-        assert str(seed) in models and h == models[str(seed)]['sha256'] == rec['sha256'], f'seed {seed}: model hash mismatch'
-        assert not a.require_warm or (len(rec['warm']) >= 7 and all(w['bitwise_equal_to_cold'] for w in rec['warm'])), f'seed {seed}: warm fits'
+        if not (str(seed) in models and h == models[str(seed)]['sha256'] == rec['sha256']):
+            raise SystemExit(f'seed {seed}: model hash mismatch')
+        if a.require_warm and not (len(rec['warm']) >= 7 and all(w['bitwise_equal_to_cold'] for w in rec['warm'])):
+            raise SystemExit(f'seed {seed}: warm fits')
         recs[seed] = rec
     ttok, ty = m3.load('test')  # the first and only read of the test file for this recipe
     out = {'name': a.name, 'final_dir': a.final_dir, 'row': a.row, 'selected': selected,
