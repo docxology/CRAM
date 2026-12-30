@@ -3,7 +3,7 @@
 Run the repository checks from a clean checkout:
 
 ```bash
-python -m pytest -q
+uv run --locked python -m pytest -q
 ```
 
 Record both the exact command and observed outcome in the PR or release note.

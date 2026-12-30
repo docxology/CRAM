@@ -2,8 +2,13 @@
 
 ## Local commands
 
+From the repository root, run `./run.sh` or its equivalent below. Both use
+the locked project environment, including the dev group, without shell
+activation. The full suite needs the GPU and prepared datasets described
+in [REPRODUCING.md](../REPRODUCING.md).
+
 ```bash
-python -m pytest -q
+uv run --locked python -m pytest -q
 ```
 
 ## Expectations

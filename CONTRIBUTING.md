@@ -4,7 +4,7 @@
 
 1. Read the repository [AGENTS.md](AGENTS.md) and [README.md](README.md).
 2. Use the locked development environment documented there.
-3. Run the verification commands in [docs/verification.md](docs/verification.md): `python -m pytest -q`.
+3. Run the verification commands in [docs/verification.md](docs/verification.md): `uv run --locked python -m pytest -q`.
 4. Update [CHANGELOG.md](CHANGELOG.md), docs and tests with each change.
 
 ## Review expectations

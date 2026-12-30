@@ -7,7 +7,7 @@ CRAM is a docxology fork of [Prefrontal-AI/CRAM](https://github.com/Prefrontal-A
 - `cram/` — core model, checkpoint loading and reasoning/search interfaces.
 - `baselines/` — pinned baseline dynamics/data/scoring implementations.
 - `scripts/` — thin runners for reproduction/checkpoint verification.
-- Tests: `python -m pytest -q` (see [docs/verification.md](../verification.md)).
+- Tests: `uv run --locked python -m pytest -q` (see [docs/verification.md](../verification.md)).
 
 ## Layout and provenance
 
